@@ -46,8 +46,8 @@ export const S3_1: React.FC = () => {
         { t: 8.0, ...R, ry: -5 },
         { t: 9.8 },
         { t: 10.8, ...focus(195, 160, 1.42, R.x, 470), ry: -16, rx: 5 },
-        { t: 13.0 },
-        { t: 13.95, ...R },
+        { t: 12.5 },
+        { t: 13.4, ...R },
       ]}
     >
       <VoNote who="Satria" text="membuka aplikasi di lokasi, login JWT, token di SecureStore" />
@@ -83,7 +83,8 @@ export const S3_2: React.FC = () => {
       ]}
       cam={[
         { t: 0, ...R },
-        { t: 1.1, ...focus(195, 285, 1.55, R.x), ry: -9 },
+        { t: 0.5 },
+        { t: 1.3, ...focus(195, 285, 1.55, R.x), ry: -9 },
         { t: 3.9 },
         { t: 4.7, ...focus(195, 290, 1.32, R.x), ry: -14, rz: -1.5 },
         { t: 6.8 },
@@ -92,8 +93,8 @@ export const S3_2: React.FC = () => {
         { t: 10.8, ...focus(195, 790, 1.35, R.x, 600), ry: -10, rx: 14 },
         { t: 12.6 },
         { t: 13.4, ...R, ry: -7 },
-        { t: 17.0 },
-        { t: 17.9, ...R },
+        { t: 16.6 },
+        { t: 17.5, ...R },
       ]}
     >
       <div style={{ position: 'absolute', left: 1418, top: 196, width: 440, opacity: nav, translate: `${(1 - nav) * 60}px 0px`, fontFamily: FONT }}>
@@ -164,7 +165,8 @@ export const S3_3: React.FC = () => {
       ]}
       cam={[
         { t: 0, ...R },
-        { t: 0.9, ...focus(195, 145, 1.45, R.x, 470), ry: -9 },
+        { t: 0.5 },
+        { t: 1.2, ...focus(195, 145, 1.45, R.x, 470), ry: -9 },
         { t: 3.2 },
         { t: 4.3, ...focus(195, 576, 1.45, R.x, 600), ry: -14, rx: 6 },
         { t: 6.6 },
@@ -176,8 +178,8 @@ export const S3_3: React.FC = () => {
         { t: 13.6, ...focus(195, 556, 1.4, R.x), ry: -10, rz: 1.5 },
         { t: 16.0 },
         { t: 16.8, ...focus(195, 716, 1.35, R.x, 640), ry: -13, rx: 9, rz: 0 },
-        { t: 18.9 },
-        { t: 19.95, ...R },
+        { t: 18.6 },
+        { t: 19.5, ...R },
       ]}
     >
       <VoNote who="Satria" text="mengisi form, validasi form, draf otomatis" />
@@ -245,7 +247,8 @@ export const S3_4: React.FC = () => {
       face={[{ t: 6.8 }, { t: 7.8, x: 100, y: 736, w: 480 }]}
       cam={[
         { t: 0, ...R },
-        { t: 0.6, ...focus(195, 400, 1.3, R.x), ry: -9 },
+        { t: 0.5 },
+        { t: 1.0, ...focus(195, 400, 1.3, R.x), ry: -9 },
         { t: 2.7 },
         { t: 3.4, ...R, ry: -20 },
         { t: 6.5 },

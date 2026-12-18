@@ -89,6 +89,8 @@ npm run render
 
 Hasilnya `out/stepsafe.mp4` (1920 × 1080, 30 fps).
 
+`remotion.config.ts` memakai renderer GL `swangle` dan satu tab render (`setConcurrency(1)`). Dengan beberapa tab sekaligus, sebagian frame scene alur sempat tertangkap sebelum lapisan HP 3D selesai digambar, hasilnya HP hitam atau teks hilang. Render jadi lebih lambat, tapi setiap frame lengkap.
+
 ## Struktur
 
 ```

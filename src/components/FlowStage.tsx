@@ -100,6 +100,12 @@ const ScreenContent: React.FC<ScreenProps> = ({ screen, mock, recId }) => {
   );
 };
 
+// Setiap lapisan HP adalah elemen datar sendiri dengan transform perspective() yang sama
+// (titik asal di tengah HP), tanpa transform-style: preserve-3d. Dengan begitu crossfade
+// antarscene (opacity pada induk) tidak merusak komposit 3D saat render.
+const PERSP = 2600;
+const tf = (p: Pose, tail = '') => `perspective(${PERSP}px) scale(${p.s}) rotateX(${p.rx}deg) rotateY(${p.ry}deg) rotateZ(${p.rz}deg) ${tail}`;
+
 const Phone3D: React.FC<ScreenProps & { pose: Pose; overlay?: React.ReactNode; breakouts?: Breakout[] }> = ({ pose, overlay, breakouts = [], ...screen }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -109,65 +115,65 @@ const Phone3D: React.FC<ScreenProps & { pose: Pose; overlay?: React.ReactNode; b
     const p = prog(frame, b.from * fps, b.from * fps + 14, Easing.bezier(0.2, 1.3, 0.4, 1)) * (1 - prog(frame, b.to * fps - 12, b.to * fps, CAM_EASE));
     return { b, p: Math.max(0, p) };
   });
+  const layer = (tail: string): React.CSSProperties => ({
+    position: 'absolute', left: pose.x - PHONE_W / 2, top: pose.y - PHONE_H / 2, width: PHONE_W, height: PHONE_H, transformOrigin: '50% 50%', transform: tf(pose, tail),
+  });
   return (
-    <div
-      style={{
-        position: 'absolute', left: pose.x - PHONE_W / 2, top: pose.y - PHONE_H / 2, width: PHONE_W, height: PHONE_H, transformStyle: 'preserve-3d',
-        transform: `scale(${pose.s}) rotateX(${pose.rx}deg) rotateY(${pose.ry}deg) rotateZ(${pose.rz}deg)`,
-      }}
-    >
-      {/* bayangan tegas dan tebal bodi */}
-      <div style={{ position: 'absolute', inset: 0, borderRadius: R, backgroundColor: 'rgba(17,17,17,0.9)', transform: 'translate3d(18px, 18px, -26px)' }} />
-      {Array.from({ length: 9 }, (_, i) => (
-        <div key={i} style={{ position: 'absolute', inset: 0, borderRadius: R, backgroundColor: i % 3 === 1 ? '#3A3A3A' : '#222222', transform: `translateZ(${-(i + 1) * 2.2}px)` }} />
-      ))}
-      <div style={{ position: 'absolute', inset: 0, borderRadius: R, backgroundColor: C.ink, border: `${6 * K}px solid ${C.ink}` }} />
-      <div style={{ position: 'absolute', left: BEZEL, top: BEZEL, width: SCREEN_W, height: SCREEN_H, borderRadius: 40 * K * 1.2, overflow: 'hidden', backgroundColor: C.cream }}>
-        <div style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height: NATIVE_H, scale: String(K), transformOrigin: '0 0' }}>
-          <ScreenContent {...screen} />
-          {live.map(({ b, p }) => (p > 0.001 ? (
-            <div key={`h${b.from}`} style={{ position: 'absolute', left: b.rect[0], top: b.rect[1], width: b.rect[2], height: b.rect[3], borderRadius: 12, backgroundColor: `rgba(17,17,17,${0.28 * p})` }} />
-          ) : null))}
-          {overlay}
+    <>
+      {/* bayangan tegas dan tebal bodi, dari belakang ke depan */}
+      <div style={{ ...layer('translate3d(18px, 18px, -26px)'), borderRadius: R, backgroundImage: 'linear-gradient(rgba(17,17,17,0.9), rgba(17,17,17,0.9))' }} />
+      {Array.from({ length: 6 }, (_, j) => {
+        const i = 5 - j;
+        const c = i % 2 === 1 ? '#383838' : '#222222';
+        return <div key={i} style={{ ...layer(`translateZ(${-(i + 1) * 3.2}px)`), borderRadius: R, backgroundImage: `linear-gradient(${c}, ${c})` }} />;
+      })}
+      <div style={layer('')}>
+        <div style={{ position: 'absolute', inset: 0, borderRadius: R, backgroundColor: C.ink }} />
+        <div style={{ position: 'absolute', left: BEZEL, top: BEZEL, width: SCREEN_W, height: SCREEN_H, borderRadius: 40 * K * 1.2, overflow: 'hidden', backgroundColor: C.cream }}>
+          <div style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height: NATIVE_H, scale: String(K), transformOrigin: '0 0' }}>
+            <ScreenContent {...screen} />
+            {live.map(({ b, p }) => (p > 0.001 ? (
+              <div key={`h${b.from}`} style={{ position: 'absolute', left: b.rect[0], top: b.rect[1], width: b.rect[2], height: b.rect[3], borderRadius: 12, backgroundColor: `rgba(17,17,17,${0.28 * p})` }} />
+            ) : null))}
+            {overlay}
+          </div>
+          {/* kilau kaca yang ikut berputar */}
+          <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${115 + pose.ry * 2}deg, rgba(255,255,255,0) 35%, rgba(255,255,255,${0.10 + Math.abs(pose.ry) * 0.004}) 48%, rgba(255,255,255,0) 62%)` }} />
         </div>
-        {/* kilau kaca yang ikut berputar */}
-        <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${115 + pose.ry * 2}deg, rgba(255,255,255,0) 35%, rgba(255,255,255,${0.10 + Math.abs(pose.ry) * 0.004}) 48%, rgba(255,255,255,0) 62%)` }} />
+        <div style={{ position: 'absolute', left: '50%', top: BEZEL + 10 * K, width: 110 * K, height: 32 * K, marginLeft: -55 * K, borderRadius: 999, backgroundColor: C.ink }} />
       </div>
-      <div style={{ position: 'absolute', left: '50%', top: BEZEL + 10 * K, width: 110 * K, height: 32 * K, marginLeft: -55 * K, borderRadius: 999, backgroundColor: C.ink }} />
-      {/* lapisan breakout, di ruang 3D yang sama dengan HP */}
-      <div style={{ position: 'absolute', left: BEZEL, top: BEZEL, width: SCREEN_W, height: SCREEN_H, transformStyle: 'preserve-3d' }}>
-        <div style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height: NATIVE_H, transform: `scale(${K})`, transformOrigin: '0 0', transformStyle: 'preserve-3d' }}>
-          {live.map(({ b, p }) => {
-            if (p <= 0.001) return null;
-            const [bx, by, bw, bh] = b.rect;
-            const k = 1 + ((b.k ?? 1.25) - 1) * p;
-            return (
-              <div key={`b${b.from}`} style={{
-                position: 'absolute', left: bx, top: by, width: bw, height: bh, transformOrigin: '50% 50%',
-                transform: `translate3d(${(b.dx ?? 0) * p}px, ${(b.dy ?? 0) * p}px, ${(b.z ?? 160) * p}px) rotateY(${-pose.ry * 0.6 * p}deg) scale(${k})`,
-              }}>
-                <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 12, border: `${2.5 * p}px solid ${C.ink}`, boxShadow: `${7 * p}px ${7 * p}px 0 ${C.ink}`, backgroundColor: C.cream }}>
-                  <div style={{ position: 'absolute', left: -bx, top: -by, width: NATIVE_W, height: NATIVE_H }}>
-                    <ScreenContent {...screen} />
-                  </div>
-                </div>
-                {b.label ? (
-                  <div style={{ position: 'absolute', left: 0, top: bh + 12, opacity: prog(frame, b.from * fps + 8, b.from * fps + 18) }}>
-                    <Chip size={15} bg={C.amber}>{b.label}</Chip>
-                  </div>
-                ) : null}
+      {/* breakout: bagian layar yang terangkat keluar dari HP */}
+      {live.map(({ b, p }) => {
+        if (p <= 0.001) return null;
+        const [bx, by, bw, bh] = b.rect;
+        const rcx = BEZEL + (bx + bw / 2) * K - PHONE_W / 2;
+        const rcy = BEZEL + (by + bh / 2) * K - PHONE_H / 2;
+        const k = 1 + ((b.k ?? 1.25) - 1) * p;
+        const tail = `translate3d(${rcx + (b.dx ?? 0) * K * p}px, ${rcy + (b.dy ?? 0) * K * p}px, ${(b.z ?? 160) * p}px) rotateY(${-pose.ry * 0.6 * p}deg) scale(${k}) translate(${-rcx}px, ${-rcy}px)`;
+        return (
+          <div key={`b${b.from}`} style={layer(tail)}>
+            <div style={{ position: 'absolute', left: BEZEL + bx * K, top: BEZEL + by * K, width: bw * K, height: bh * K, overflow: 'hidden', borderRadius: 12 * K, border: `${2.5 * p}px solid ${C.ink}`, boxShadow: `${7 * p}px ${7 * p}px 0 ${C.ink}`, backgroundColor: C.cream }}>
+              <div style={{ position: 'absolute', left: -bx * K, top: -by * K, width: NATIVE_W, height: NATIVE_H, scale: String(K), transformOrigin: '0 0' }}>
+                <ScreenContent {...screen} />
               </div>
-            );
-          })}
-        </div>
-      </div>
+            </div>
+            {b.label ? (
+              <div style={{ position: 'absolute', left: BEZEL + bx * K, top: BEZEL + (by + bh) * K + 12, scale: String(K), transformOrigin: '0 0', opacity: prog(frame, b.from * fps + 8, b.from * fps + 18) }}>
+                <Chip size={15} bg={C.amber}>{b.label}</Chip>
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
       {!recorded && SHOW_GUIDES ? (
-        <div style={{ position: 'absolute', right: -30, top: 40, rotate: '6deg', whiteSpace: 'nowrap', textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 17, lineHeight: 1.2, color: C.ink, backgroundColor: C.amberSoft, border: `3px dashed ${C.ink}`, borderRadius: 12, padding: '4px 10px', transform: 'translateZ(30px)' }}>
-          LAYAR FIGMA
-          <div style={{ fontWeight: 600, fontSize: 13 }}>ganti: {screen.recId ?? 'rekaman APK'}</div>
+        <div style={{ ...layer('translateZ(30px)'), left: pose.x - PHONE_W / 2 - 40, width: PHONE_W + 80 }}>
+          <div style={{ position: 'absolute', right: 10, top: 40, rotate: '6deg', whiteSpace: 'nowrap', textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 17, lineHeight: 1.2, color: C.ink, backgroundColor: C.amberSoft, border: `3px dashed ${C.ink}`, borderRadius: 12, padding: '4px 10px' }}>
+            LAYAR FIGMA
+            <div style={{ fontWeight: 600, fontSize: 13 }}>ganti: {screen.recId ?? 'rekaman APK'}</div>
+          </div>
         </div>
       ) : null}
-    </div>
+    </>
   );
 };
 
@@ -284,9 +290,7 @@ export const FlowStage: React.FC<Props> = ({
       <AbsoluteFill style={{ backgroundImage: 'radial-gradient(rgba(17,17,17,0.12) 2.2px, transparent 2.6px)', backgroundSize: `${zoom}px ${zoom}px`, backgroundPosition: `${px}px ${py}px` }} />
       <div style={{ position: 'absolute', left: side === 'left' ? 760 : -220, top: -300, width: 1400, height: 1700, rotate: '14deg', translate: `${px * 1.6}px ${py * 1.6}px`, backgroundColor: 'rgba(255,255,255,0.38)', borderLeft: `4px solid rgba(17,17,17,0.08)` }} />
       {under}
-      <AbsoluteFill style={{ perspective: 2600, perspectiveOrigin: '50% 45%', transformStyle: 'preserve-3d' }}>
-        <Phone3D pose={pose} overlay={overlay} breakouts={breakouts} {...screen} />
-      </AbsoluteFill>
+      <Phone3D pose={pose} overlay={overlay} breakouts={breakouts} {...screen} />
       <TextColumn role={role} who={who} steps={steps} side={side} hide={hide} end={durationInFrames / fps} />
       <FaceBox id={faceId} who={who} title={faceTitle} notes={faceNotes} x={facePose.x} y={facePose.y} w={facePose.w} delay={10} />
       {children}

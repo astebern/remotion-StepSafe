@@ -57,8 +57,8 @@ export const S6_1: React.FC = () => {
         { t: 5.0, x: 990, y: 545, s: 0.9, ry: -8, rx: 3, rz: 0 },
         { t: 11.8 },
         { t: 12.2, ry: -4 },
-        { t: 16.9 },
-        { t: 17.9, ...R },
+        { t: 16.6 },
+        { t: 17.5, ...R },
       ]}
     >
       <div style={{ position: 'absolute', left: 1225, top: 150, width: 640, fontFamily: FONT, opacity: panel, translate: `${(1 - panel) * 60}px 0px` }}>
@@ -132,7 +132,8 @@ export const S6_2: React.FC = () => {
       ]}
       cam={[
         { t: 0, ...R },
-        { t: 0.9, ...focus(195, 390, 1.3, R.x), ry: -9 },
+        { t: 0.5 },
+        { t: 1.2, ...focus(195, 390, 1.3, R.x), ry: -9 },
         { t: 3.8 },
         { t: 4.5, ...focus(300, 200, 1.3, R.x, 430), ry: -16, rz: -1.5 },
         { t: 5.6, ...R, ry: -12, rz: 0 },
@@ -181,7 +182,8 @@ export const S6_3: React.FC = () => {
       ]}
       cam={[
         { t: 0, ...R },
-        { t: 0.8, ...focus(195, 520, 1.4, R.x), ry: -9 },
+        { t: 0.5 },
+        { t: 1.1, ...focus(195, 520, 1.4, R.x), ry: -9 },
         { t: 3.9 },
         { t: 4.6, ...R, ry: -16 },
         { t: 6.0, ry: -20 },
@@ -251,7 +253,9 @@ export const S6_4: React.FC = () => {
           </Card>
         </div>
       </div>
-      <Pip id="th-6-4-evan" who="Evan" title="Evan: layanan integrasi" x={640} y={140} w={400} delay={0.6 * fps} />
+      <div style={{ position: 'absolute', inset: 0, opacity: 1 - prog(frame, 14.8 * fps, 15.2 * fps) }}>
+        <Pip id="th-6-4-evan" who="Evan" title="Evan: layanan integrasi" x={640} y={140} w={400} delay={0.6 * fps} />
+      </div>
       <Sequence from={15 * fps} name="Placeholder log">
         <div style={{ position: 'absolute', left: 300, top: 190, width: 1320, height: 720, opacity: log, scale: String(0.92 + 0.08 * log) }}>
           <div style={{ position: 'absolute', inset: 0, border: `6px solid ${C.ink}`, borderRadius: 26, overflow: 'hidden', boxShadow: `16px 16px 0 ${C.ink}` }}>
