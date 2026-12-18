@@ -5,39 +5,33 @@ import { Backdrop } from '../components/Backdrop';
 import { Chip } from '../components/Brutal';
 import { Logo } from '../components/Logo';
 import { ShootPlaceholder } from '../components/Placeholder';
-import { povRoda, trotoarGuiding, trotoarKerb, trotoarMotor, trotoarPejalan, trotoarWide } from '../sketches';
 import { C, FONT } from '../theme';
 
-/** 1.1 Roda di trotoar rusak */
+const Vignette: React.FC = () => (
+  <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(17,17,17,0) 55%, rgba(17,17,17,0.55) 100%)' }} />
+);
+
+/** 1.1 Roda di trotoar */
 export const S1_1: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { durationInFrames } = useVideoConfig();
+  const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.06]);
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
-      <ShootPlaceholder
-        id="pov-roda" kind="footage" width={1920} height={1080} sketch={povRoda}
-        title="POV roda di paving retak"
-        shot="Kamera setinggi 30 cm mengikuti roda koper yang tersendat di paving rusak sekitar ITB Ganesha. Gerak maju pelan, tanpa musik, hanya suara jalan dan roda."
-      />
-      <Interactive.Div
-        name="Lokasi"
-        style={{
-          position: 'absolute', right: 90, bottom: 80, fontFamily: FONT, fontWeight: 700, fontSize: 30, color: '#FFF6E5',
-          backgroundColor: 'rgba(17,17,17,0.6)', padding: '8px 20px', borderRadius: 12, letterSpacing: 1,
-          opacity: interpolate(frame, [1 * fps, 1.6 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
-        }}
-      >
-        Jl. Ganesha, Bandung
-      </Interactive.Div>
+      <div style={{ position: 'absolute', inset: 0, scale: String(zoom) }}>
+        <ShootPlaceholder id="hook-kursi-roda" kind="footage" width={1920} height={1080} title="Roda kursi roda di penyeberangan" muted />
+      </div>
+      <Vignette />
     </AbsoluteFill>
   );
 };
 
+// Kategori hambatan memakai label yang sama dengan form Lapor di aplikasi.
 const HAZARDS = [
-  { id: 'trotoar-guiding', label: 'Guiding block terputus', sketch: trotoarGuiding, shot: 'Guiding block kuning yang terputus atau tertutup, diambil dari arah pejalan kaki.' },
-  { id: 'trotoar-motor', label: 'Motor parkir di trotoar', sketch: trotoarMotor, shot: 'Motor parkir menutup jalur trotoar. Plat nomor nanti diblur.' },
-  { id: 'trotoar-kerb', label: 'Kerb tanpa ramp', sketch: trotoarKerb, shot: 'Kerb tinggi tanpa ramp, dari samping setinggi lutut supaya tinggi tangganya terlihat.' },
-  { id: 'trotoar-pejalan', label: 'Pejalan kaki turun ke jalan', sketch: trotoarPejalan, shot: 'Orang terpaksa turun ke badan jalan karena trotoar terhalang. Dari belakang, wajah tidak jelas.' },
+  { id: 'hambatan-ramp', label: 'Tidak ada ramp' },
+  { id: 'hambatan-terhalang', label: 'Jalur terhalang' },
+  { id: 'hambatan-genangan', label: 'Tergenang air' },
+  { id: 'hambatan-gelap', label: 'Penerangan kurang' },
 ] as const;
 
 /** 1.2 Hambatan satu per satu */
@@ -55,16 +49,17 @@ export const S1_2: React.FC = () => {
   );
 };
 
-const HazardShot: React.FC<{ id: string; label: string; sketch: (w: number, h: number) => React.ReactNode; shot: string }> = ({ id, label, sketch, shot }) => {
+const HazardShot: React.FC<{ id: string; label: string }> = ({ id, label }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const p = pop(frame, fps, 6);
-  const zoom = interpolate(frame, [0, 60], [1.0, 1.04]);
+  const p = pop(frame, fps, 4);
+  const zoom = interpolate(frame, [0, 60], [1.03, 1.08]);
   return (
     <AbsoluteFill>
       <div style={{ position: 'absolute', inset: 0, scale: String(zoom) }}>
-        <ShootPlaceholder id={id} kind="footage" width={1920} height={1080} sketch={sketch} title={label} shot={shot} />
+        <ShootPlaceholder id={id} kind="footage" width={1920} height={1080} title={label} muted />
       </div>
+      <Vignette />
       <div style={{ position: 'absolute', right: 90, top: 90, opacity: p, translate: `${(1 - p) * 40}px 0px` }}>
         <Chip size={40}>{label}</Chip>
       </div>
@@ -79,7 +74,9 @@ export const S1_3: React.FC = () => {
   const words = ['Trotoar', 'ini', 'bisa', 'dilewati'];
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
-      <ShootPlaceholder id="trotoar-wide" kind="footage" width={1920} height={1080} sketch={trotoarWide} title="Trotoar lebar, ruang kosong di atas" shot="Shot lebar trotoar sekitar ITB. Sisakan ruang kosong di atas (langit atau pagar) untuk teks besar." compact />
+      <div style={{ position: 'absolute', inset: 0, scale: String(interpolate(frame, [0, 165], [1.08, 1.0])) }}>
+        <ShootPlaceholder id="trotoar-kursi-kosong" kind="footage" width={1920} height={1080} title="Kursi roda kosong di trotoar" muted />
+      </div>
       <AbsoluteFill style={{ backgroundColor: 'rgba(17,17,17,0.55)' }} />
       <div style={{ position: 'absolute', left: 170, top: 250, width: 1700, fontFamily: FONT, fontWeight: 800, fontSize: 118, lineHeight: 1.1, color: '#FFF6E5' }}>
         {words.map((w, i) => {

@@ -26,6 +26,13 @@ export const C = {
   phLine: '#5A5A5A',
 } as const;
 
+/** Warna latar scene alur, satu per peran (seperti video MuaraNadi). */
+export const TINT = {
+  pelapor: '#FFEFD0',
+  validator: '#E3EBFF',
+  pengguna: '#FFE5D6',
+} as const;
+
 export const FONT = "'Atkinson Next', 'Atkinson Hyperlegible Next', sans-serif";
 export const MONO = "'Atkinson Mono', 'Atkinson Hyperlegible Mono', monospace";
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Video } from '@remotion/media';
-import { FOOTAGE } from '../footage';
+import { FOOTAGE, footageSrc } from '../footage';
 import { C, FONT, MONO } from '../theme';
 
 export type ShootKind = 'footage' | 'talking' | 'screen' | 'terminal';
@@ -48,8 +48,9 @@ export const ShootPlaceholder: React.FC<Props> = ({
     return (
       <div style={{ position: 'absolute', width, height, overflow: 'hidden', ...style }}>
         <Video
-          src={staticFile(`footage/${entry.file}`)}
+          src={staticFile(footageSrc(entry.file))}
           trimBefore={Math.round((entry.trimBefore ?? 0) * fps)}
+          playbackRate={entry.playbackRate ?? 1}
           volume={muted ? 0 : (entry.volume ?? 1)}
           objectFit="cover"
           style={{ width: '100%', height: '100%' }}

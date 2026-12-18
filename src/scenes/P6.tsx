@@ -3,22 +3,27 @@ import { Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVid
 import { pop, prog } from '../anim';
 import { Backdrop } from '../components/Backdrop';
 import { Card, Chip } from '../components/Brutal';
-import { Callout } from '../components/Callout';
 import { Node, Packet, Wire } from '../components/Flow';
-import { Highlight, Phone, phonePt, Tap } from '../components/Phone';
+import { Highlight, Tap } from '../components/Phone';
+import { FlowStage, focus, REST, ScrollScreen } from '../components/FlowStage';
+import { SkorRingkasan } from '../components/MockScreens';
+import { Pip } from '../components/Pip';
 import { ShootPlaceholder } from '../components/Placeholder';
 import { GuideTag, VoNote } from '../components/VoNote';
-import { C, FONT, MONO } from '../theme';
+import { C, FONT, MONO, TINT } from '../theme';
 
 const ROWS = [
-  { label: 'Skor awal', val: '100', d: 1.0 },
-  { label: 'Tidak ada ramp · 4 × 4 × 1,5', val: '−24', d: 2.2 },
-  { label: 'Paving rusak · 3 × 4', val: '−12', d: 3.4 },
-  { label: 'AQI 74 (≥ 50)', val: '−8', d: 4.6 },
+  { label: 'Skor awal', val: '100', d: 5.2 },
+  { label: 'Tidak ada ramp · 4 × 4 × 1,5', val: '−24', d: 6.0 },
+  { label: 'Paving rusak · 3 × 4', val: '−12', d: 6.8 },
+  { label: 'AQI 74 (≥ 50)', val: '−8', d: 7.6 },
 ];
 const LABELS = [
   { t: 'Sangat Layak', r: '≥ 80' }, { t: 'Layak', r: '≥ 60' }, { t: 'Cukup', r: '≥ 40' }, { t: 'Kurang Layak', r: '≥ 20' }, { t: 'Tidak Layak', r: '< 20' },
 ];
+const R = REST.left;
+const FULL: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 390, height: 844 };
+const hl = (frame: number, fps: number, a: number, b: number) => prog(frame, a * fps, a * fps + 14) * (1 - prog(frame, b * fps - 10, b * fps));
 
 /** 6.1 Skor turun */
 export const S6_1: React.FC = () => {
@@ -27,40 +32,61 @@ export const S6_1: React.FC = () => {
   const at = (s: number) => pop(frame, fps, s * fps);
   const score = Math.round(interpolate(frame, [10 * fps, 12 * fps], [56, 32], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) }));
   const label = score >= 40 ? 'Cukup' : 'Kurang Layak';
-  const newRow = at(8.5);
+  const newRow = at(9.0);
+  const panel = at(4.8) * (1 - prog(frame, 16.8 * fps, 17.4 * fps));
   return (
-    <Backdrop>
-      <div style={{ position: 'absolute', left: 120, top: 140, opacity: at(0) }}>
-        <Phone screen="ringkasan.png" recId="rec-6-1-ringkasan" height={790}>
-          <Highlight x={16} y={150} w={358} h={145} progress={prog(frame, 0.8 * fps, 1.4 * fps) * (1 - prog(frame, 5.5 * fps, 6 * fps))} />
-        </Phone>
-      </div>
-      <div style={{ position: 'absolute', left: 700, top: 160, width: 1140, fontFamily: FONT, opacity: at(0.5) }}>
-        <Card style={{ padding: '24px 34px' }}>
-          <div style={{ fontSize: 36, fontWeight: 800, marginBottom: 6 }}>Walkability Index, radius 500 m</div>
+    <FlowStage
+      role="Pengguna" who="Satria" faceId="fc-6-1-satria" faceTitle="Satria: skor area turun" tint={TINT.pengguna}
+      recId="rec-6-1-ringkasan"
+      screen={<Img src={staticFile('screens/ringkasan.png')} style={FULL} />}
+      mock={<SkorRingkasan score={score} label={label} p={prog(frame, 10 * fps, 10.3 * fps)} />}
+      overlay={<Highlight x={16} y={147} w={358} h={148} progress={hl(frame, fps, 1.4, 4.4)} />}
+      breakouts={[{ from: 12.2, to: 14.6, rect: [16, 147, 358, 148], dx: 0, dy: -60, z: 260, k: 1.2, label: 'Skor area baru' }]}
+      steps={[
+        { at: 0, title: 'Ringkasan area', body: 'Skor dihitung dari laporan terverifikasi, cuaca, dan kualitas udara di radius 500 m.' },
+        { at: 4.6, title: 'Cara skor dihitung', body: 'Mulai dari 100, dikurangi penalti tiap hambatan. Hambatan disabilitas dikali 1,5.' },
+        { at: 8.6, title: 'Laporan Satria ikut dihitung', body: 'Begitu terverifikasi, laporan tadi ikut mengurangi skor area.' },
+        { at: 13.6, title: 'Lima label skor', body: 'Dari Sangat Layak sampai Tidak Layak, supaya angka mudah dibaca.' },
+      ]}
+      cam={[
+        { t: 0, x: 2350, y: 600, s: 0.9, ry: -48, rx: 10, rz: 4 },
+        { t: 1.2, ...R },
+        { t: 1.5 },
+        { t: 2.4, ...focus(195, 221, 1.5, R.x, 470), ry: -10 },
+        { t: 4.0 },
+        { t: 5.0, x: 990, y: 545, s: 0.9, ry: -8, rx: 3, rz: 0 },
+        { t: 11.8 },
+        { t: 12.2, ry: -4 },
+        { t: 16.9 },
+        { t: 17.9, ...R },
+      ]}
+    >
+      <div style={{ position: 'absolute', left: 1225, top: 150, width: 640, fontFamily: FONT, opacity: panel, translate: `${(1 - panel) * 60}px 0px` }}>
+        <Card style={{ padding: '22px 28px' }}>
+          <div style={{ fontSize: 30, fontWeight: 800, marginBottom: 6 }}>Walkability Index · 500 m</div>
           {ROWS.map((r) => {
             const p = at(r.d);
             return (
-              <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 34, padding: '10px 0', borderTop: `3px solid ${C.divider}`, opacity: p, translate: `${(1 - p) * 30}px 0px` }}>
+              <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 27, height: p * 54, overflow: 'hidden', borderTop: `${3 * Math.min(1, p * 3)}px solid ${C.divider}`, opacity: p, translate: `${(1 - p) * 30}px 0px` }}>
                 <span>{r.label}</span><span style={{ fontFamily: MONO, fontWeight: 700 }}>{r.val}</span>
               </div>
             );
           })}
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 34, padding: '10px 14px', margin: '0 -14px', borderRadius: 12, backgroundColor: C.amber, border: `4px solid ${C.ink}`, opacity: newRow, translate: `${(1 - newRow) * 40}px 0px`, height: newRow * 64, overflow: 'hidden' }}>
-            <span style={{ fontWeight: 700 }}>Laporan Satria terverifikasi · 4 × 4 × 1,5</span><span style={{ fontFamily: MONO, fontWeight: 700 }}>−24</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 25, padding: '9px 12px', margin: '0 -12px', borderRadius: 12, backgroundColor: C.amber, border: `4px solid ${C.ink}`, opacity: newRow, translate: `${(1 - newRow) * 40}px 0px`, height: newRow * 58, overflow: 'hidden' }}>
+            <span style={{ fontWeight: 700 }}>Laporan Satria · 4 × 4 × 1,5</span><span style={{ fontFamily: MONO, fontWeight: 700 }}>−24</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 14, borderTop: `5px solid ${C.ink}`, paddingTop: 14, opacity: at(5.6) }}>
-            <span style={{ fontSize: 34, fontWeight: 700 }}>Hasil</span>
-            <span><span style={{ fontSize: 96, fontWeight: 800, color: C.amberDeep }}>{score}</span><span style={{ fontSize: 40, fontWeight: 800, marginLeft: 16 }}>{label}</span></span>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 12 * at(8.0), borderTop: `5px solid ${C.ink}`, paddingTop: 10 * at(8.0), height: at(8.0) * 112, overflow: 'hidden', opacity: at(8.0) }}>
+            <span style={{ fontSize: 30, fontWeight: 700 }}>Hasil</span>
+            <span><span style={{ fontSize: 86, fontWeight: 800, color: C.amberDeep }}>{score}</span><span style={{ fontSize: 34, fontWeight: 800, marginLeft: 14 }}>{label}</span></span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 * at(13.8), height: at(13.8) * 84, overflow: 'hidden', opacity: at(13.8) }}>
+            {LABELS.map((l) => <Chip key={l.t} size={19} bg={l.t === label ? C.amber : C.card}>{l.t} {l.r}</Chip>)}
           </div>
         </Card>
       </div>
-      <div style={{ position: 'absolute', left: 700, top: 870, display: 'flex', gap: 12, opacity: at(13) }}>
-        {LABELS.map((l) => <Chip key={l.t} size={24} bg={l.t === label ? C.amber : C.card}>{l.t} {l.r}</Chip>)}
-      </div>
-      <GuideTag text="angka contoh dari data seed ITB · samakan dengan hasil saat rekaman" style={{ left: 700, top: 960 }} />
+      <GuideTag text="angka contoh dari data seed ITB" style={{ left: 1225, top: 96 }} />
       <VoNote who="Satria" text="laporan terverifikasi ikut dihitung, skor area turun" bottom={16} />
-    </Backdrop>
+    </FlowStage>
   );
 };
 
@@ -68,34 +94,61 @@ export const S6_1: React.FC = () => {
 export const S6_2: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const PX = 200, PY = 140, PH = 790;
-  const P = (nx: number, ny: number) => phonePt(PX, PY, PH, nx, ny);
-  const sheet = interpolate(frame, [6 * fps, 6.6 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const why = pop(frame, fps, 11.5 * fps);
-  const list = P(260, 300), chips = P(200, 575), dist = P(240, 680);
+  const sheet = prog(frame, 5.4 * fps, 6.0 * fps) * (1 - prog(frame, 13.3 * fps, 13.8 * fps));
+  const src = pop(frame, fps, 1.5 * fps);
   return (
-    <Backdrop>
-      <div style={{ position: 'absolute', left: PX, top: PY, opacity: pop(frame, fps, 0) }}>
-        <Phone screen="tujuan.png" recId="rec-6-2-tujuan" height={PH}>
-          <Tap x={355} y={90} progress={prog(frame, 5 * fps, 5.9 * fps)} />
-          <Img src={staticFile('screens/tujuan-filter.png')} style={{ position: 'absolute', inset: 0, width: 390, height: 844, opacity: sheet }} />
-          <Tap x={270} y={765} progress={prog(frame, 12.5 * fps, 13.4 * fps)} />
-        </Phone>
-      </div>
-      <Sequence durationInFrames={6 * fps} name="Callout daftar">
-        <Callout x={list[0]} y={list[1]} lx={760} ly={230} width={520} delay={1.2 * fps} title="Daftar dari CuliNear" body="Diambil sekali (maks. 100), lalu dicari dan disaring di HP" />
-      </Sequence>
-      <Callout x={chips[0]} y={chips[1]} lx={760} ly={440} width={520} delay={7 * fps} title="Fasilitas aksesibilitas" body="Ramp, akses kursi roda, toilet luas" />
-      <Callout x={dist[0]} y={dist[1]} lx={760} ly={660} width={520} delay={9 * fps} title="Jarak maksimal" body="Dihitung dengan Haversine di layanan integrasi" />
-      <div style={{ position: 'absolute', left: 1350, top: 230, width: 490, opacity: why, translate: `${(1 - why) * 40}px 0px`, fontFamily: FONT }}>
-        <Card style={{ padding: '22px 26px' }}>
-          <div style={{ fontSize: 32, fontWeight: 800 }}>Kenapa disaring di HP?</div>
-          <div style={{ fontSize: 26, color: C.muted, marginTop: 8, lineHeight: 1.35 }}>Permintaan CuliNear: server mereka tanpa cache, jadi daftar cukup diambil sekali.</div>
-        </Card>
-      </div>
-      <div style={{ position: 'absolute', left: 760, top: 900, opacity: pop(frame, fps, 2 * fps) }}><Chip size={24} bg={C.card}>Data kuliner: CuliNear (K02 The Deadliners)</Chip></div>
+    <FlowStage
+      role="Pengguna" who="Satria" faceId="fc-6-2-satria" faceTitle="Satria: mencari tempat makan" tint={TINT.pengguna}
+      recId="rec-6-2-tujuan"
+      screen={
+        <>
+          <Img src={staticFile('screens/tujuan.png')} style={FULL} />
+          <div style={{ ...FULL, opacity: Math.min(1, sheet * 1.6) }}>
+            <Img src={staticFile('screens/tujuan-filter.png')} style={{ ...FULL, clipPath: 'inset(0 0 414px 0)' }} />
+          </div>
+          <div style={{ ...FULL, translate: `0px ${(1 - sheet) * 430}px` }}>
+            <Img src={staticFile('screens/tujuan-filter.png')} style={{ ...FULL, clipPath: 'inset(428px 0 0 0)' }} />
+          </div>
+        </>
+      }
+      mock={
+        <>
+          <Tap x={346} y={136} progress={prog(frame, 4.6 * fps, 5.4 * fps)} />
+          <Tap x={285} y={780} progress={prog(frame, 12.6 * fps, 13.4 * fps)} />
+        </>
+      }
+      overlay={
+        <>
+          <Highlight x={20} y={205} w={352} h={375} progress={hl(frame, fps, 0.9, 4.2)} />
+          <Highlight x={18} y={525} w={354} h={96} progress={hl(frame, fps, 6.4, 8.6)} />
+          <Highlight x={18} y={655} w={240} h={50} progress={hl(frame, fps, 8.9, 11.0)} />
+        </>
+      }
+      steps={[
+        { at: 0, title: 'Tempat makan ramah akses', body: 'Daftar dari CuliNear diambil sekali (maks. 100), lalu dicari dan disaring di HP.' },
+        { at: 4.4, title: 'Filter aksesibilitas', body: 'Ramp, akses kursi roda, toilet luas, dan kursi bersandaran.' },
+        { at: 8.6, title: 'Jarak maksimal', body: 'Jaraknya dihitung dengan rumus Haversine di layanan integrasi.', tags: ['Haversine'] },
+        { at: 11.2, title: 'Kenapa disaring di HP?', body: 'Permintaan CuliNear: server mereka tanpa cache, jadi daftar cukup diambil sekali.' },
+      ]}
+      cam={[
+        { t: 0, ...R },
+        { t: 0.9, ...focus(195, 390, 1.3, R.x), ry: -9 },
+        { t: 3.8 },
+        { t: 4.5, ...focus(300, 200, 1.3, R.x, 430), ry: -16, rz: -1.5 },
+        { t: 5.6, ...R, ry: -12, rz: 0 },
+        { t: 6.3, ...focus(195, 570, 1.42, R.x), ry: -9 },
+        { t: 8.5 },
+        { t: 9.1, ...focus(150, 680, 1.5, R.x, 600), ry: -12, rx: 6 },
+        { t: 10.8 },
+        { t: 11.6, ...R, ry: -18, rx: 3 },
+        { t: 12.3, ...focus(285, 760, 1.3, R.x, 640), ry: -12, rx: 8 },
+        { t: 13.6 },
+        { t: 14.5, ...R },
+      ]}
+    >
+      <div style={{ position: 'absolute', left: 1420, top: 930, opacity: src }}><Chip size={22} bg={C.card}>Data kuliner: CuliNear (K02 The Deadliners)</Chip></div>
       <VoNote who="Satria" text="mencari tempat makan ramah akses dari data CuliNear" />
-    </Backdrop>
+    </FlowStage>
   );
 };
 
@@ -103,40 +156,55 @@ export const S6_2: React.FC = () => {
 export const S6_3: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const PX = 200, PY = 140, PH = 790;
-  const scroll = interpolate(frame, [4.5 * fps, 6 * fps, 9 * fps, 10.5 * fps], [0, 420, 420, 870], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
-  const P = (nx: number, ny: number, sc: number) => phonePt(PX, PY, PH, nx, ny, sc);
-  const form = P(300, 360, 0), dep = P(120, 640, 420), score = P(300, 1110, 870), rev = P(300, 1420, 870);
-  const sum = pop(frame, fps, 14.5 * fps);
+  const scroll = interpolate(frame, [4.4 * fps, 5.8 * fps, 9.0 * fps, 10.4 * fps], [0, 560, 560, 870], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
+  const sum = pop(frame, fps, 15.0 * fps);
   return (
-    <Backdrop>
-      <div style={{ position: 'absolute', left: PX, top: PY, opacity: pop(frame, fps, 0) }}>
-        <Phone screen="detail-tujuan.png" recId="rec-6-3-detail" height={PH} scroll={scroll}>
-          <Tap x={195} y={515} progress={prog(frame, 3.2 * fps, 4.1 * fps)} />
-        </Phone>
-      </div>
-      <Sequence durationInFrames={4.6 * fps} name="Callout jam tiba">
-        <Callout x={form[0]} y={form[1]} lx={760} ly={260} width={520} delay={0.8 * fps} title="Jam tiba 12:00, jalan kaki" body="Pengguna isi jam tiba dan moda" />
-      </Sequence>
-      <Sequence from={6 * fps} durationInFrames={3.2 * fps} name="Callout jam berangkat">
-        <Callout x={dep[0]} y={dep[1]} lx={760} ly={300} width={520} delay={0} title="Berangkat 11.32" body="Dari BerangkatPas: rute OSRM + buffer cuaca" />
-      </Sequence>
-      <Sequence from={10.5 * fps} name="Callout skor">
-        <Callout x={score[0]} y={score[1]} lx={760} ly={300} width={520} delay={0} title="Skor trotoar sekitar tujuan" body="Dari StepSafe: /walkability dan /insights" />
-      </Sequence>
-      <Sequence from={12 * fps} name="Callout ulasan">
-        <Callout x={rev[0]} y={rev[1]} lx={760} ly={620} width={520} delay={0} title="Ulasan pengguna disabilitas" body="Dari CuliNear: /partner/ulasan" />
-      </Sequence>
-      <div style={{ position: 'absolute', left: 1350, top: 300, width: 490, opacity: sum, translate: `${(1 - sum) * 40}px 0px`, fontFamily: FONT }}>
+    <FlowStage
+      role="Pengguna" who="Satria" faceId="fc-6-3-satria" faceTitle="Satria: rencana keberangkatan" tint={TINT.pengguna}
+      recId="rec-6-3-detail"
+      screen={<ScrollScreen src="detail-tujuan.png" height={1714} scroll={scroll} />}
+      mock={<Tap x={195} y={651} progress={prog(frame, 3.2 * fps, 4.1 * fps)} />}
+      overlay={
+        <>
+          <Highlight x={20} y={456} w={352} h={56} progress={hl(frame, fps, 0.9, 3.2)} />
+          <Highlight x={20} y={1075 - 870} w={352} h={118} progress={hl(frame, fps, 10.5, 12.2)} />
+          <Highlight x={20} y={1372 - 870} w={352} h={244} progress={hl(frame, fps, 12.3, 14.6)} />
+        </>
+      }
+      breakouts={[{ from: 6.1, to: 8.8, rect: [20, 152, 352, 100], dx: 330, dy: -60, z: 220, k: 1.35, label: 'BerangkatPas' }]}
+      steps={[
+        { at: 0, title: 'Rencanakan keberangkatan', body: 'Isi jam tiba 12.00, pilih jalan kaki, lalu hitung.' },
+        { at: 4.4, title: 'Berangkat 11.32', body: 'Dari BerangkatPas: rute OSRM ditambah buffer cuaca.' },
+        { at: 9.0, title: 'Skor trotoar sekitar tujuan', body: 'Dari StepSafe sendiri: /walkability dan /insights.' },
+        { at: 12.2, title: 'Ulasan pengguna disabilitas', body: 'Dari CuliNear: /partner/ulasan.' },
+        { at: 14.8, title: 'Satu layar, tiga kelompok', body: 'Satu permintaan ke layanan integrasi, tiga sumber data.' },
+      ]}
+      cam={[
+        { t: 0, ...R },
+        { t: 0.8, ...focus(195, 520, 1.4, R.x), ry: -9 },
+        { t: 3.9 },
+        { t: 4.6, ...R, ry: -16 },
+        { t: 6.0, ry: -20 },
+        { t: 8.6 },
+        { t: 9.4, ...R },
+        { t: 10.4, ...focus(195, 262, 1.45, R.x, 470), ry: -9 },
+        { t: 11.8 },
+        { t: 12.6, ...focus(195, 620, 1.35, R.x), ry: -12, rz: 1 },
+        { t: 14.4 },
+        { t: 15.2, x: 1010, y: 545, s: 0.92, ry: -6, rx: 3, rz: 0 },
+      ]}
+    >
+      <div style={{ position: 'absolute', left: 1395, top: 250, width: 460, opacity: sum, translate: `${(1 - sum) * 50}px 0px`, fontFamily: FONT }}>
         <Card style={{ padding: '22px 26px' }}>
-          <div style={{ fontSize: 32, fontWeight: 800 }}>Satu layar, tiga kelompok</div>
-          {[['StepSafe (K01)', 'skor trotoar'], ['BerangkatPas (K02)', 'jam berangkat'], ['CuliNear (K02)', 'tempat dan ulasan']].map(([a, b]) => (
-            <div key={a} style={{ fontSize: 26, marginTop: 10 }}><b>{a}</b> <span style={{ color: C.muted }}>· {b}</span></div>
-          ))}
+          <div style={{ fontSize: 30, fontWeight: 800 }}>Satu layar, tiga kelompok</div>
+          {[['StepSafe (K01)', 'skor trotoar'], ['BerangkatPas (K02)', 'jam berangkat'], ['CuliNear (K02)', 'tempat dan ulasan']].map(([a, b], i) => {
+            const q = pop(frame, fps, (15.4 + i * 0.4) * fps);
+            return <div key={a} style={{ fontSize: 25, marginTop: 12, opacity: q }}><b>{a}</b><div style={{ color: C.muted }}>{b}</div></div>;
+          })}
         </Card>
       </div>
       <VoNote who="Satria" text="rencana perjalanan: jam berangkat, skor trotoar, ulasan" />
-    </Backdrop>
+    </FlowStage>
   );
 };
 
@@ -183,6 +251,7 @@ export const S6_4: React.FC = () => {
           </Card>
         </div>
       </div>
+      <Pip id="th-6-4-evan" who="Evan" title="Evan: layanan integrasi" x={640} y={140} w={400} delay={0.6 * fps} />
       <Sequence from={15 * fps} name="Placeholder log">
         <div style={{ position: 'absolute', left: 300, top: 190, width: 1320, height: 720, opacity: log, scale: String(0.92 + 0.08 * log) }}>
           <div style={{ position: 'absolute', inset: 0, border: `6px solid ${C.ink}`, borderRadius: 26, overflow: 'hidden', boxShadow: `16px 16px 0 ${C.ink}` }}>
@@ -201,39 +270,66 @@ export const S6_4: React.FC = () => {
 export const S6_5: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const PX = 200, PY = 140, PH = 790;
-  const P = (nx: number, ny: number) => phonePt(PX, PY, PH, nx, ny);
-  const on = frame > 3.3 * fps;
-  const swap = interpolate(frame, [6 * fps, 6.6 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const bp = P(293, 143), cn = P(303, 393), sc = P(63, 718), tog = P(300, 700);
-  const card = pop(frame, fps, 13 * fps);
+  const t = frame / fps;
+  const on = t > 3.3;
+  const swap = prog(frame, 5.4 * fps, 6.0 * fps);
+  const card = pop(frame, fps, 15.0 * fps);
+  const RR = REST.right;
   return (
-    <Backdrop>
-      <div style={{ position: 'absolute', left: PX, top: PY, opacity: pop(frame, fps, 0) }}>
-        <Phone screen="profil.png" recId="rec-6-5-mitra-mati" height={PH}>
+    <FlowStage
+      role="Pengguna" who="Satria" faceId="fc-6-5-satria" faceTitle="Satria: simulasi mitra mati" tint={TINT.pengguna} side="right"
+      recId="rec-6-5-mitra-mati"
+      screen={
+        <>
+          <Img src={staticFile('screens/profil.png')} style={FULL} />
           {on ? (
             <div style={{ position: 'absolute', left: 302, top: 685, width: 50, height: 30, borderRadius: 15, backgroundColor: C.amber, border: `2px solid ${C.ink}` }}>
               <div style={{ position: 'absolute', right: 3, top: 3, width: 20, height: 20, borderRadius: 10, backgroundColor: C.ink }} />
             </div>
           ) : null}
-          <Highlight x={20} y={660} w={350} h={85} progress={prog(frame, 1 * fps, 1.5 * fps) * (1 - prog(frame, 5.2 * fps, 5.6 * fps))} />
-          <Tap x={326} y={700} progress={prog(frame, 2.6 * fps, 3.5 * fps)} />
-          <Img src={staticFile('screens/mitra-mati.png')} style={{ position: 'absolute', left: 0, top: 0, width: 390, height: 'auto', opacity: swap }} />
-        </Phone>
-      </div>
-      <Sequence durationInFrames={6 * fps} name="Callout saklar">
-        <Callout x={tog[0]} y={tog[1]} lx={760} ly={560} width={520} delay={1 * fps} title="Simulasikan API mitra mati" body="Mode uji untuk demo ketahanan" />
-      </Sequence>
-      <Callout x={bp[0]} y={bp[1]} lx={760} ly={190} width={520} delay={7 * fps} title="BerangkatPas: Tidak tersedia" body="Pesan jelas dan tombol Coba lagi" />
-      <Callout x={cn[0]} y={cn[1]} lx={760} ly={430} width={520} delay={8.5 * fps} title="CuliNear: Tersimpan" body="Menampilkan data cache beserta waktunya" />
-      <Callout x={sc[0]} y={sc[1]} lx={760} ly={700} width={520} delay={10 * fps} title="Skor StepSafe tetap tampil" body="Sumber lain tidak ikut jatuh" />
-      <div style={{ position: 'absolute', left: 1350, top: 300, width: 490, opacity: card, translate: `${(1 - card) * 40}px 0px`, fontFamily: FONT }}>
+          <div style={{ ...FULL, translate: `${(1 - swap) * 390}px 0px` }}>
+            {swap > 0 ? <ScrollScreen src="mitra-mati.png" height={879} scroll={0} /> : null}
+          </div>
+        </>
+      }
+      mock={<Tap x={326} y={700} progress={prog(frame, 2.6 * fps, 3.5 * fps)} />}
+      overlay={
+        <>
+          <Highlight x={20} y={658} w={352} h={88} progress={hl(frame, fps, 1.0, 4.6)} />
+          <Highlight x={20} y={528} w={352} h={68} progress={hl(frame, fps, 10.2, 12.2)} />
+          <Highlight x={20} y={668} w={352} h={112} progress={hl(frame, fps, 12.6, 14.6)} />
+        </>
+      }
+      breakouts={[{ from: 7.2, to: 9.8, rect: [20, 112, 352, 225], dx: -320, dy: -30, z: 220, k: 1.25, label: 'unavailable' }]}
+      steps={[
+        { at: 0, title: 'Mode uji ketahanan', body: 'Saklar Simulasikan API mitra mati di Profil, khusus untuk demo.' },
+        { at: 5.0, title: 'Buka lagi Detail Tujuan', body: 'Layanan integrasi tetap menjawab 200. Sumber yang gagal diberi tanda.' },
+        { at: 7.0, title: 'BerangkatPas: Tidak tersedia', body: 'Pesan jelas dan tombol Coba lagi.' },
+        { at: 10.0, title: 'CuliNear: Tersimpan', body: 'Data cache tampil beserta waktu terakhir diperbarui.' },
+        { at: 12.4, title: 'Skor StepSafe tetap tampil', body: 'Satu sumber gagal, aplikasi tidak ikut jatuh.' },
+      ]}
+      cam={[
+        { t: 0, x: -450, y: 600, s: 0.9, ry: 48, rx: 10, rz: -4 },
+        { t: 1.2, ...RR },
+        { t: 1.6 },
+        { t: 2.4, ...focus(300, 700, 1.45, RR.x, 600), ry: 8, rx: 6 },
+        { t: 4.4 },
+        { t: 5.2, ...RR, ry: 20, rx: 3 },
+        { t: 9.8 },
+        { t: 10.6, ...focus(195, 560, 1.4, RR.x), ry: 9 },
+        { t: 12.0 },
+        { t: 12.8, ...focus(195, 724, 1.4, RR.x, 600), ry: 11, rx: 6 },
+        { t: 14.4 },
+        { t: 15.2, x: 880, y: 545, s: 0.95, ry: 10, rx: 3 },
+      ]}
+    >
+      <div style={{ position: 'absolute', left: 100, top: 330, width: 520, opacity: card, translate: `${(1 - card) * -40}px 0px`, fontFamily: FONT }}>
         <Card style={{ padding: '22px 26px' }} bg={C.successSoft}>
           <div style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.15 }}>Satu sumber gagal, aplikasi tidak crash.</div>
           <div style={{ fontSize: 26, color: C.ink, marginTop: 8 }}>Kondisi gagal yang tertangani, sesuai syarat demo.</div>
         </Card>
       </div>
       <VoNote who="Satria" text="simulasi mitra mati, tampilan Tersimpan dan Tidak tersedia" />
-    </Backdrop>
+    </FlowStage>
   );
 };

@@ -5,10 +5,9 @@ import { Backdrop } from '../components/Backdrop';
 import { Card, Chip } from '../components/Brutal';
 import { Node, Packet, Wire } from '../components/Flow';
 import { Pip } from '../components/Pip';
-import { ShootPlaceholder } from '../components/Placeholder';
+import { StbIllustration } from '../components/Stb';
 import { Terminal } from '../components/Terminal';
 import { GuideTag, VoNote } from '../components/VoNote';
-import { stbMacro } from '../sketches';
 import { C, FONT, MONO } from '../theme';
 
 const bump = (frame: number, at: number) => 1 + 0.08 * Math.max(0, 1 - Math.abs(frame - at) / 8);
@@ -91,7 +90,7 @@ export const S4_2: React.FC = () => {
     <Backdrop>
       <div style={{ position: 'absolute', left: 80, top: 170, width: 820, height: 560, opacity: pop(frame, fps, 0) }}>
         <div style={{ position: 'absolute', inset: 0, border: `6px solid ${C.ink}`, borderRadius: 28, overflow: 'hidden', boxShadow: `14px 14px 0 ${C.ink}` }}>
-          <ShootPlaceholder id="stb-makro" kind="footage" width={808} height={548} sketch={stbMacro} title="Makro STB yang menyala" shot="STB di meja, LED menyala, kabel LAN dan daya. Gerak pelan, latar gelap." />
+          <StbIllustration width={808} height={548} />
         </div>
       </div>
       <Terminal title="evan@stb: /www/stepsafe" lines={TERM} width={880} height={560} fontSize={24} style={{ left: 960, top: 170, opacity: pop(frame, fps, 0.3 * fps) }} />

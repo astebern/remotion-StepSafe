@@ -1,7 +1,7 @@
 import React from 'react';
 import { Img, staticFile, useVideoConfig } from 'remotion';
 import { Video } from '@remotion/media';
-import { FOOTAGE } from '../footage';
+import { FOOTAGE, footageSrc } from '../footage';
 import { SHOW_GUIDES } from '../guides';
 import { C, FONT } from '../theme';
 
@@ -41,7 +41,7 @@ export const Phone: React.FC<Props> = ({ screen, recId, height, scroll = 0, chil
       />
       <div style={{ position: 'absolute', left: bezel, top: bezel, width, height, borderRadius: 40 * k * 1.2, overflow: 'hidden', backgroundColor: C.cream }}>
         {recorded ? (
-          <Video src={staticFile(`footage/${rec!.file}`)} trimBefore={Math.round((rec!.trimBefore ?? 0) * fps)} muted objectFit="cover" style={{ width, height }} />
+          <Video src={staticFile(footageSrc(rec!.file!))} trimBefore={Math.round((rec!.trimBefore ?? 0) * fps)} muted objectFit="cover" style={{ width, height }} />
         ) : screen ? (
           <Img src={staticFile(`screens/${screen}`)} style={{ position: 'absolute', left: 0, top: -scroll * k, width, height: 'auto' }} />
         ) : null}

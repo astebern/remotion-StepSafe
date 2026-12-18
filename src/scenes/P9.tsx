@@ -1,6 +1,6 @@
 import React from 'react';
-import { AbsoluteFill, Easing, Interactive, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
-import { pop } from '../anim';
+import { AbsoluteFill, Easing, Freeze, Interactive, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
+import { pop, prog } from '../anim';
 import { Backdrop } from '../components/Backdrop';
 import { Card } from '../components/Brutal';
 import { Logo } from '../components/Logo';
@@ -9,19 +9,35 @@ import { VoNote } from '../components/VoNote';
 import { penutupPin, talkingHead } from '../sketches';
 import { C, FONT, MONO } from '../theme';
 
+/** Titik kerb di klip penutup (piksel video) tempat pin ditancapkan. */
+const PIN = { x: 1020, y: 985 };
+const FREEZE_AT = 2.0;
+
 /** 9.1 Kembali ke trotoar tadi */
 export const S9_1: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const drop = pop(frame, fps, 1.2 * fps, 11);
-  const card = pop(frame, fps, 2.2 * fps);
+  const fz = FREEZE_AT * fps;
+  const frozen = prog(frame, fz, fz + 0.6 * fps);
+  const flash = interpolate(frame, [fz, fz + 2, fz + 10], [0, 0.75, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const push = interpolate(frame, [fz, 10 * fps], [1, 1.07], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const drop = pop(frame, fps, fz + 0.3 * fps, 11);
+  const card = pop(frame, fps, fz + 1.0 * fps);
+  const textIn = (FREEZE_AT + 2.4) * fps;
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
-      <ShootPlaceholder id="trotoar-penutup" kind="footage" width={1920} height={1080} sketch={penutupPin} title="Trotoar yang sama dengan pembuka" shot="Sudut sama dengan shot 1.2 (kerb tanpa ramp). Kamera diam 5 detik, pin ditempel di titik kerb." />
-      <div style={{ position: 'absolute', left: 960 - 46, top: 596 + (1 - drop) * -260, opacity: Math.min(1, drop * 2) }}>
+      <div style={{ position: 'absolute', inset: 0, scale: String(push), transformOrigin: `${PIN.x}px ${PIN.y}px`, filter: `saturate(${1 - 0.3 * frozen}) brightness(${1 - 0.08 * frozen})` }}>
+        <Freeze frame={fz} active={(f) => f >= fz}>
+          <ShootPlaceholder id="trotoar-penutup" kind="footage" width={1920} height={1080} sketch={penutupPin} title="Trotoar yang sama dengan pembuka" muted
+            shot="Klip yang sama dengan hambatan Tidak ada ramp di pembuka. Diperlambat, lalu dibekukan saat pin ditancapkan." />
+        </Freeze>
+      </div>
+      <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(17,17,17,0.72) 0%, rgba(17,17,17,0.25) 34%, rgba(17,17,17,0) 52%)', opacity: frozen }} />
+      <AbsoluteFill style={{ backgroundColor: '#FFFFFF', opacity: flash }} />
+      <div style={{ position: 'absolute', left: PIN.x - 46, top: PIN.y - 120 + (1 - drop) * -260, opacity: Math.min(1, drop * 2) }}>
         <svg width={92} height={120} viewBox="0 0 46 60"><path d="M23 58 C8 39 3 31 3 21 a20 20 0 1 1 40 0 C43 31 38 39 23 58 Z" fill={C.amber} stroke={C.ink} strokeWidth={3} /><circle cx={23} cy={21} r={8} fill="#fff" stroke={C.ink} strokeWidth={3} /></svg>
       </div>
-      <div style={{ position: 'absolute', left: 1040, top: 430, width: 560, opacity: card, translate: `${(1 - card) * 40}px 0px`, fontFamily: FONT }}>
+      <div style={{ position: 'absolute', left: 1180, top: 560, width: 560, opacity: card, translate: `${(1 - card) * 40}px 0px`, fontFamily: FONT }}>
         <Card style={{ padding: '18px 24px' }}>
           <div style={{ fontSize: 24, fontWeight: 800, color: C.success }}>✓ TERVERIFIKASI · 2/2</div>
           <div style={{ fontSize: 40, fontWeight: 800, marginTop: 2 }}>Tidak ada ramp</div>
@@ -31,15 +47,15 @@ export const S9_1: React.FC = () => {
       <Interactive.Div
         name="Kalimat penutup"
         style={{
-          position: 'absolute', left: 120, top: 170, width: 900, fontFamily: FONT, fontWeight: 800, fontSize: 78, lineHeight: 1.1, color: '#FFF6E5',
+          position: 'absolute', left: 120, top: 96, width: 1150, fontFamily: FONT, fontWeight: 800, fontSize: 78, lineHeight: 1.1, color: '#FFF6E5',
           textShadow: '0 4px 24px rgba(0,0,0,0.6)',
-          opacity: interpolate(frame, [4 * fps, 4.8 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
-          translate: interpolate(frame, [4 * fps, 4.8 * fps], ['0px 30px', '0px 0px'], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) }),
+          opacity: interpolate(frame, [textIn, textIn + 0.8 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
+          translate: interpolate(frame, [textIn, textIn + 0.8 * fps], ['0px 30px', '0px 0px'], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) }),
         }}
       >
         Satu laporan. Satu trotoar jadi lebih jelas.
       </Interactive.Div>
-      <VoNote who="Satria" text="menutup cerita di trotoar yang sama" />
+      <VoNote who="Satria" text="menutup cerita di trotoar yang sama dengan pembuka" />
     </AbsoluteFill>
   );
 };
@@ -114,6 +130,7 @@ const EndCard: React.FC = () => {
       <div style={{ position: 'absolute', left: 160, right: 160, bottom: 110, fontFamily: FONT, color: C.cream, opacity: pop(frame, fps, 45) }}>
         <div style={{ fontSize: 30, fontWeight: 700 }}>K01 · II3160 Teknologi Sistem Terintegrasi × II3140 Pengembangan Aplikasi Web dan Mobile · STEI ITB 2026</div>
         <div style={{ fontSize: 22, opacity: 0.75, marginTop: 8 }}>Data: Open-Meteo · © OpenStreetMap contributors · CuliNear (K02 The Deadliners) · BerangkatPas (K02)</div>
+        <div style={{ fontSize: 22, opacity: 0.75, marginTop: 4 }}>Footage stok: Mixkit dan Coverr</div>
       </div>
     </Backdrop>
   );

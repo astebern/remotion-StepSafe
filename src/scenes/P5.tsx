@@ -5,50 +5,92 @@ import { Backdrop } from '../components/Backdrop';
 import { Card, Chip } from '../components/Brutal';
 import { Node, Wire } from '../components/Flow';
 import { DetailLaporan } from '../components/MockScreens';
-import { Phone, Tap } from '../components/Phone';
+import { Tap } from '../components/Phone';
+import { FlowStage, focus, REST } from '../components/FlowStage';
 import { Pip } from '../components/Pip';
-import { ShootPlaceholder } from '../components/Placeholder';
 import { GuideTag, VoNote } from '../components/VoNote';
-import { validasiTangan } from '../sketches';
-import { C, FONT } from '../theme';
+import { C, FONT, TINT } from '../theme';
 
 /** 5.1 Evan memvalidasi */
 export const S5_1: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const confirms = frame < 4.4 * fps ? 0 : frame < 8.6 * fps ? 1 : 2;
+  const t = frame / fps;
+  const confirms = t < 4.4 ? 0 : t < 8.6 ? 1 : 2;
   const verified = confirms === 2;
-  const second = pop(frame, fps, 7 * fps) * (1 - prog(frame, 9.5 * fps, 10 * fps));
+  const mode = (t >= 4.4 && t < 6.8) || t >= 8.6 ? 'done' : 'validator';
+  const pressed = (t > 3.8 && t < 4.3) || (t > 8.0 && t < 8.5);
+  const swap = prog(frame, 6.6 * fps, 7.1 * fps);
+  const toast = prog(frame, 7.0 * fps, 7.4 * fps) * (1 - prog(frame, 9.0 * fps, 9.4 * fps));
   const rep = (d: number) => pop(frame, fps, d * fps);
-  const rules = pop(frame, fps, 12.5 * fps);
+  const RR = REST.right;
+  const RULES = [
+    { k: '400', v: 'Validasi laporan sendiri', d: 14.9 },
+    { k: '409', v: 'Validasi dua kali dari akun yang sama', d: 15.5 },
+    { k: '2/2', v: 'Dua konfirmasi dari akun berbeda → terverifikasi', d: 16.1 },
+  ];
   return (
-    <Backdrop>
-      <div style={{ position: 'absolute', left: 80, top: 170, width: 1040, height: 640, opacity: pop(frame, fps, 0) }}>
-        <div style={{ position: 'absolute', inset: 0, border: `6px solid ${C.ink}`, borderRadius: 28, overflow: 'hidden', boxShadow: `14px 14px 0 ${C.ink}` }}>
-          <ShootPlaceholder id="validasi-evan" kind="footage" width={1028} height={628} sketch={validasiTangan} title="Evan menekan Konfirmasi di HP-nya"
-            shot="Lokasi lain dari Satria (koridor kampus atau bangku). Close-up HP Evan, jempol menekan tombol Konfirmasi." />
+    <FlowStage
+      role="Validator" who="Evan" faceId="fc-5-1-evan" faceTitle="Evan: memvalidasi laporan Satria" tint={TINT.validator} side="right"
+      recId="rec-5-1-validasi"
+      screen={
+        <div style={{ position: 'absolute', inset: 0, translate: `${-swap * 0}px 0px` }}>
+          <DetailLaporan confirms={confirms} verified={verified} mode={mode} pressed={pressed} />
         </div>
+      }
+      mock={
+        <>
+          <div style={{ position: 'absolute', inset: 0, backgroundColor: C.cream, opacity: swap * (1 - prog(frame, 7.1 * fps, 7.5 * fps)) }} />
+          <div style={{ position: 'absolute', left: 16, right: 16, top: 112, opacity: toast, translate: `0px ${(1 - toast) * -16}px`, backgroundColor: C.infoSoft, border: `2px solid ${C.ink}`, borderRadius: 12, boxShadow: `3px 3px 0 ${C.ink}`, padding: '9px 12px', fontFamily: FONT, fontSize: 13, color: C.ink }}>
+            Masuk sebagai <b>demo@stepsafe.test</b>
+          </div>
+          <Tap x={195} y={512} progress={prog(frame, 3.6 * fps, 4.5 * fps)} />
+          <Tap x={195} y={512} progress={prog(frame, 7.9 * fps, 8.8 * fps)} />
+        </>
+      }
+      breakouts={[{ from: 9.0, to: 11.6, rect: [16, 300, 358, 156], dx: -320, dy: -60, z: 210, k: 1.3, label: 'Terverifikasi' }]}
+      steps={[
+        { at: 0, title: 'Buka laporan Satria', body: 'Laporan baru masih Menunggu verifikasi dan belum dihitung dalam skor.' },
+        { at: 3.2, title: 'Masih terjadi?', body: 'Evan mengonfirmasi dari akunnya sendiri. Satu akun hanya bisa memvalidasi sekali.', tags: ['1/2'] },
+        { at: 6.8, title: 'Akun kedua ikut mengonfirmasi', body: 'Akun demo@stepsafe.test menekan Masih terjadi. Dua dari dua: Terverifikasi.', tags: ['2/2'] },
+        { at: 11.6, title: 'Reputasi bertambah', body: 'Pelapor mendapat +10, setiap validator mendapat +2.' },
+        { at: 14.6, title: 'Aturan di server', body: 'Validasi laporan sendiri ditolak 400. Validasi dua kali ditolak 409.' },
+      ]}
+      cam={[
+        { t: 0, x: -450, y: 600, s: 0.9, ry: 48, rx: 10, rz: -4 },
+        { t: 1.3, ...RR },
+        { t: 2.6 },
+        { t: 3.4, ...focus(195, 512, 1.45, RR.x, 600), ry: 8 },
+        { t: 5.6 },
+        { t: 6.4, ...RR, ry: 18 },
+        { t: 7.0 },
+        { t: 7.7, ...focus(195, 512, 1.35, RR.x, 600), ry: 9 },
+        { t: 8.6 },
+        { t: 9.0, ...RR, ry: 20 },
+        { t: 11.4 },
+        { t: 12.2, x: 880, y: 545, s: 0.95, ry: 10, rx: 3, rz: 0 },
+      ]}
+    >
+      <div style={{ position: 'absolute', left: 100, top: 210, display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'flex-start' }}>
+        <div style={{ opacity: rep(12.2), translate: `${(1 - rep(12.2)) * -30}px 0px` }}><Chip size={34} bg={C.successSoft}>+10 reputasi pelapor</Chip></div>
+        <div style={{ opacity: rep(12.8), translate: `${(1 - rep(12.8)) * -30}px 0px` }}><Chip size={34} bg={C.successSoft}>+2 validator</Chip></div>
       </div>
-      <div style={{ position: 'absolute', left: 1330, top: 140, opacity: pop(frame, fps, 0.4 * fps) }}>
-        <Phone screen="" recId="rec-5-1-validasi" height={790}>
-          <DetailLaporan confirms={confirms} verified={verified} />
-          <Tap x={195} y={496} progress={prog(frame, 3.6 * fps, 4.6 * fps)} />
-          <Tap x={195} y={496} progress={prog(frame, 7.8 * fps, 8.8 * fps)} />
-        </Phone>
+      <div style={{ position: 'absolute', left: 100, top: 430, width: 520, display: 'flex', flexDirection: 'column', gap: 16, fontFamily: FONT }}>
+        {RULES.map((r) => {
+          const p = rep(r.d);
+          return (
+            <div key={r.k} style={{ opacity: p, translate: `${(1 - p) * -30}px 0px` }}>
+              <Card style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 18 }} shadow={8} radius={20}>
+                <div style={{ fontSize: 34, fontWeight: 800, minWidth: 74 }}>{r.k}</div>
+                <div style={{ fontSize: 25, lineHeight: 1.25 }}>{r.v}</div>
+              </Card>
+            </div>
+          );
+        })}
       </div>
-      <div style={{ position: 'absolute', left: 1180, top: 860, opacity: second }}><Chip size={26} bg={C.infoSoft}>Akun kedua: demo@stepsafe.test</Chip></div>
-      <div style={{ position: 'absolute', left: 960, top: 230, opacity: rep(9.6), translate: `0px ${(1 - rep(9.6)) * 30}px` }}><Chip size={30} bg={C.successSoft}>+10 reputasi pelapor</Chip></div>
-      <div style={{ position: 'absolute', left: 960, top: 310, opacity: rep(10.2), translate: `0px ${(1 - rep(10.2)) * 30}px` }}><Chip size={30} bg={C.successSoft}>+2 validator</Chip></div>
-      <div style={{ position: 'absolute', left: 80, top: 850, width: 1040, opacity: rules, translate: `0px ${(1 - rules) * 30}px`, fontFamily: FONT }}>
-        <Card style={{ padding: '16px 24px', display: 'flex', gap: 30 }}>
-          <div style={{ fontSize: 28 }}><b>Validasi diri sendiri</b> → 400</div>
-          <div style={{ fontSize: 28 }}><b>Validasi dua kali</b> → 409</div>
-          <div style={{ fontSize: 28 }}><b>2 konfirmasi</b> → verified</div>
-        </Card>
-      </div>
-      <GuideTag text="layar Detail Laporan digambar ulang (belum ada di Figma)" style={{ left: 1290, top: 96 }} />
+      <GuideTag text="layar Detail Laporan digambar ulang (belum ada di Figma)" style={{ left: 560, top: 70 }} />
       <VoNote who="Evan" text="memvalidasi laporan Satria, kenapa butuh 2 akun" />
-    </Backdrop>
+    </FlowStage>
   );
 };
 
