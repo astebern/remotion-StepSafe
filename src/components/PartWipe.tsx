@@ -17,12 +17,12 @@ export const PartWipe: React.FC = () => {
   const panel = (keys: number[], color: string, z: number, logo?: boolean) => (
     <div
       style={{
-        position: 'absolute', top: -80, height: height + 160, left: -0.2 * width, width: 1.4 * width, backgroundColor: color, zIndex: z,
+        position: 'absolute', top: -300, height: height + 600, left: -0.2 * width, width: 1.4 * width, backgroundColor: color, zIndex: z,
         translate: `${x(keys)}px 0px`, rotate: '-6deg', borderLeft: `12px solid ${C.ink}`, borderRight: `12px solid ${C.ink}`,
       }}
     >
       {logo ? (
-        <div style={{ position: 'absolute', left: 0.7 * width - 70, top: 80 + height / 2 - 95, rotate: '6deg' }}>
+        <div style={{ position: 'absolute', left: 0.7 * width - 70, top: 300 + height / 2 - 95, rotate: '6deg' }}>
           <Logo width={140} />
         </div>
       ) : null}
