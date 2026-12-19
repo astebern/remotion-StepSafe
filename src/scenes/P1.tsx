@@ -11,7 +11,7 @@ const Vignette: React.FC = () => (
   <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(17,17,17,0) 55%, rgba(17,17,17,0.55) 100%)' }} />
 );
 
-/** 1.1 Roda di trotoar */
+/** 1.1 Langkah di trotoar */
 export const S1_1: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -19,7 +19,7 @@ export const S1_1: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
       <div style={{ position: 'absolute', inset: 0, scale: String(zoom) }}>
-        <ShootPlaceholder id="hook-kursi-roda" kind="footage" width={1920} height={1080} title="Roda kursi roda di penyeberangan" muted />
+        <ShootPlaceholder id="hook-langkah" kind="footage" width={1920} height={1080} title="Langkah pejalan kaki di trotoar" muted />
       </div>
       <Vignette />
     </AbsoluteFill>
@@ -28,10 +28,10 @@ export const S1_1: React.FC = () => {
 
 // Kategori hambatan memakai label yang sama dengan form Lapor di aplikasi.
 const HAZARDS = [
-  { id: 'hambatan-ramp', label: 'Tidak ada ramp' },
   { id: 'hambatan-terhalang', label: 'Jalur terhalang' },
-  { id: 'hambatan-genangan', label: 'Tergenang air' },
   { id: 'hambatan-gelap', label: 'Penerangan kurang' },
+  { id: 'hambatan-pemandu', label: 'Tidak ada jalur pemandu' },
+  { id: 'hambatan-ramp', label: 'Tidak ada ramp' },
 ] as const;
 
 /** 1.2 Hambatan satu per satu */
@@ -71,11 +71,11 @@ const HazardShot: React.FC<{ id: string; label: string }> = ({ id, label }) => {
 export const S1_3: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const words = ['Trotoar', 'ini', 'bisa', 'dilewati'];
+  const words = ['Trotoar', 'ini', 'aman', 'untuk'];
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
       <div style={{ position: 'absolute', inset: 0, scale: String(interpolate(frame, [0, 165], [1.08, 1.0])) }}>
-        <ShootPlaceholder id="trotoar-kursi-kosong" kind="footage" width={1920} height={1080} title="Kursi roda kosong di trotoar" muted />
+        <ShootPlaceholder id="trotoar-kota" kind="footage" width={1920} height={1080} title="Trotoar kota" muted />
       </div>
       <AbsoluteFill style={{ backgroundColor: 'rgba(17,17,17,0.55)' }} />
       <div style={{ position: 'absolute', left: 170, top: 250, width: 1700, fontFamily: FONT, fontWeight: 800, fontSize: 118, lineHeight: 1.1, color: '#FFF6E5' }}>
@@ -89,22 +89,32 @@ export const S1_3: React.FC = () => {
         })}
         <br />
         <Interactive.Span
-          name="Sorotan kursi roda"
+          name="Sorotan semua orang"
           style={{
             display: 'inline-block', backgroundColor: '#F5A30F', color: '#111111', padding: '0px 26px', borderRadius: 18, marginTop: 22, fontSize: 150,
             rotate: interpolate(frame, [1.3 * fps, 1.8 * fps], ['-6deg', '-2deg'], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) }),
             scale: interpolate(frame, [1.3 * fps, 1.8 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.spring({ damping: 12 }), output: 'perceptual-scale' }),
           }}
         >
-          kursi roda?
+          semua orang?
         </Interactive.Span>
+      </div>
+      <div style={{ position: 'absolute', left: 176, top: 640, display: 'flex', gap: 18 }}>
+        {HAZARDS.map((h, i) => {
+          const p = pop(frame, fps, (2.1 + i * 0.22) * fps);
+          return (
+            <div key={h.id} style={{ opacity: p, translate: `0px ${(1 - p) * 30}px` }}>
+              <Chip size={34}>{h.label}</Chip>
+            </div>
+          );
+        })}
       </div>
       <Interactive.Div
         name="Subjudul"
         style={{
-          position: 'absolute', left: 176, top: 700, fontFamily: FONT, fontWeight: 600, fontSize: 60, color: '#FFF6E5',
-          opacity: interpolate(frame, [2.6 * fps, 3.2 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
-          translate: interpolate(frame, [2.6 * fps, 3.2 * fps], ['0px 30px', '0px 0px'], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) }),
+          position: 'absolute', left: 176, top: 760, fontFamily: FONT, fontWeight: 600, fontSize: 56, color: '#FFF6E5',
+          opacity: interpolate(frame, [3.2 * fps, 3.8 * fps], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
+          translate: interpolate(frame, [3.2 * fps, 3.8 * fps], ['0px 30px', '0px 0px'], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) }),
         }}
       >
         Biasanya kita baru tahu setelah sampai.
@@ -120,7 +130,7 @@ export const S1_4: React.FC = () => {
   return (
     <Backdrop tone="navy">
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-        <Logo width={330} buildFrom={4} hopFrom={2.2 * fps} />
+        <Logo width={330} hopFrom={0} />
         <Interactive.Div
           name="Nama aplikasi"
           style={{

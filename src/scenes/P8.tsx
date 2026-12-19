@@ -5,6 +5,7 @@ import { Backdrop } from '../components/Backdrop';
 import { Card, Chip } from '../components/Brutal';
 import { Phone } from '../components/Phone';
 import { Pip } from '../components/Pip';
+import { SplashHop } from '../components/SplashHop';
 import { Terminal, TermLine } from '../components/Terminal';
 import { GuideTag, VoNote } from '../components/VoNote';
 import { C, FONT } from '../theme';
@@ -124,7 +125,7 @@ export const S8_3: React.FC = () => {
         const p = pop(frame, fps, (0.3 + i * 0.4) * fps);
         return (
           <div key={s.label} style={{ position: 'absolute', left: 150 + i * 430, top: 170, opacity: p, translate: `0px ${(1 - p) * 60}px` }}>
-            <Phone screen={s.screen} height={620} />
+            <Phone screen={s.screen} height={620}>{s.screen === 'A01' ? <SplashHop /> : null}</Phone>
             <div style={{ marginTop: 34, textAlign: 'center' }}><Chip size={34} bg={i === 3 ? C.dangerSoft : i === 1 ? C.successSoft : C.card}>{s.label}</Chip></div>
           </div>
         );

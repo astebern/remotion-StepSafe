@@ -4,7 +4,7 @@
 // penempatan objeknya.
 //
 // Shot tanpa Satria atau Evan memakai klip stok gratis di public/stock/
-// (Mixkit dan Coverr, boleh dipakai tanpa atribusi). Nilai `file` yang diawali
+// (Mixkit, Coverr, Pixabay, dan Pexels, boleh dipakai tanpa atribusi). Nilai `file` yang diawali
 // 'stock/' diambil dari folder itu. Kalau nanti punya footage sendiri, cukup
 // ganti nilainya.
 //
@@ -21,13 +21,13 @@ export type FootageEntry = {
 export const footageSrc = (file: string) => (file.startsWith('stock/') ? file : `footage/${file}`);
 
 export const FOOTAGE: Record<string, FootageEntry> = {
-  // 1. Pembuka (stok)
-  'hook-kursi-roda': { file: 'stock/kursi-roda-penyeberangan.mp4', trimBefore: 0.2 },
-  'hambatan-ramp': { file: 'stock/tidak-ada-ramp.mp4', trimBefore: 0.2 },
+  // 1. Pembuka (stok, satu grading lewat stock-src/grade.sh)
+  'hook-langkah': { file: 'stock/langkah-trotoar.mp4', trimBefore: 0.3 },
   'hambatan-terhalang': { file: 'stock/jalur-terhalang.mp4', trimBefore: 2.0 },
-  'hambatan-genangan': { file: 'stock/tergenang-air.mp4', trimBefore: 2.3 },
   'hambatan-gelap': { file: 'stock/penerangan-kurang.mp4', trimBefore: 1.2 },
-  'trotoar-kursi-kosong': { file: 'stock/kursi-roda-kosong.mp4', trimBefore: 0.3 },
+  'hambatan-pemandu': { file: 'stock/tanpa-jalur-pemandu.mp4', trimBefore: 1.0 },
+  'hambatan-ramp': { file: 'stock/tidak-ada-ramp.mp4', trimBefore: 0.2 },
+  'trotoar-kota': { file: 'stock/trotoar-kota.mp4', trimBefore: 0, playbackRate: 0.78 },
   // 2. Kenalan
   'th-2-1-satria': { file: null },
   'th-2-1-evan': { file: null },

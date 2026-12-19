@@ -4,6 +4,7 @@ import { pop, prog } from '../anim';
 import { Card, Chip } from '../components/Brutal';
 import { CodePanel } from '../components/CodePanel';
 import { Dialog, Fade, Frame, maxScroll, onScreen, Patch, Push, Scroll } from '../components/Figma';
+import { SplashHop } from '../components/SplashHop';
 import { FlowStage, focus, REST } from '../components/FlowStage';
 import { Highlight, Tap } from '../components/Phone';
 import { VoNote } from '../components/VoNote';
@@ -28,7 +29,12 @@ export const S3_1: React.FC = () => {
         <Fade p={tr(frame, fps, 8.1, 0.4)}
           from={
             <Fade p={tr(frame, fps, 3.2, 0.4)}
-              from={<Frame id="A01" />}
+              from={
+                <>
+                  <Frame id="A01" />
+                  <SplashHop />
+                </>
+              }
               to={<Fade p={tr(frame, fps, 5.8, 0.25)} from={<Frame id="A02" />} to={<Frame id="A02b" />} />}
             />
           }

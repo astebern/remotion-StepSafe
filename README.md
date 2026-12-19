@@ -76,16 +76,18 @@ Kalau frame di Figma berubah, ekspor ulang frame dengan ID yang sama. Berkas `-i
 
 ## Footage stok
 
-Shot tanpa Satria atau Evan memakai klip gratis dari [Mixkit](https://mixkit.co) dan [Coverr](https://coverr.co) yang boleh dipakai tanpa atribusi. Klipnya sudah dipotong dan dikonversi ke 1080p 30 fps di `public/stock/` dan ikut masuk Git:
+Shot tanpa Satria atau Evan memakai klip gratis dari [Mixkit](https://mixkit.co), [Coverr](https://coverr.co), [Pixabay](https://pixabay.com), dan [Pexels](https://www.pexels.com) yang boleh dipakai tanpa atribusi. Semua klip sudah dipotong, dikonversi ke 1080p 30 fps, dan diberi satu grading yang sama (kontras naik tipis, saturasi 0,9, highlight agak hangat, bayangan agak dingin). Hasilnya ada di `public/stock/` dan ikut masuk Git:
 
 | Berkas | Scene | Sumber |
 | --- | --- | --- |
-| `kursi-roda-penyeberangan.mp4` | 1.1 | Mixkit #13053 |
-| `tidak-ada-ramp.mp4` | 1.2, 9.1 | Mixkit #13055 |
-| `jalur-terhalang.mp4` | 1.2 | Coverr "Indian pedestrians" |
-| `tergenang-air.mp4` | 1.2 | Mixkit #6797 |
-| `penerangan-kurang.mp4` | 1.2 | Mixkit #27750 |
-| `kursi-roda-kosong.mp4` | 1.3 | Mixkit #4618 |
+| `langkah-trotoar.mp4` | 1.1 | Pixabay #23796 |
+| `jalur-terhalang.mp4` | 1.2 (1) | Coverr "Indian pedestrians" |
+| `penerangan-kurang.mp4` | 1.2 (2) | Mixkit #27750 |
+| `tanpa-jalur-pemandu.mp4` | 1.2 (3) | Pexels #8781653 |
+| `tidak-ada-ramp.mp4` | 1.2 (4), 9.1 | Mixkit #13055 |
+| `trotoar-kota.mp4` | 1.3 | Pixabay #24333, diburamkan tipis untuk latar teks |
+
+Urutan hambatan di 1.2 mengikuti kategori form Lapor: Jalur terhalang, Penerangan kurang, Tidak ada jalur pemandu, Tidak ada ramp. Kursi roda hanya muncul di hambatan terakhir dan di penutup 9.1.
 
 Klip ini bukan lokasi ITB, jadi video tidak menyebut nama jalan. STB di scene 4.2 digambar sebagai ilustrasi (`src/components/Stb.tsx`).
 
@@ -126,4 +128,6 @@ public/
   fonts/            Atkinson Hyperlegible Next dan Mono
 ```
 
-Logo 9 balok di `components/Logo.tsx` diporting dari `frontend/src/components/brand` di repo StepSafe, jadi bentuk dan animasi lompatnya sama dengan splash aplikasi.
+Logo 9 balok di `components/Logo.tsx` diporting dari `frontend/src/components/brand` di repo StepSafe, jadi bentuk dan animasi lompatnya sama dengan splash aplikasi. Semua logo di video hanya memakai animasi lompat, paling banyak dua siklus lalu diam. Layar splash (A01) di 3.1 dan 8.3 ikut melompat lewat `components/SplashHop.tsx`.
+
+Pergantian bagian memakai transisi lajur ubin pemandu: lajur amber bergaris naik dari bawah satu per satu, menutup layar, lalu terus naik keluar (`components/PartWipe.tsx`).
