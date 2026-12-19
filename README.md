@@ -40,6 +40,7 @@ Jenis kunci di `footage.ts`:
 | `th-*` | Talking head: wajah dan suara presenter, tanpa layar HP di frame | Satria atau Evan, masing-masing |
 | `fc-*` | Kotak wajah di scene alur aplikasi. Presenter menjelaskan sambil menghadap kamera, layar tidak ikut direkam kamera | Satria atau Evan |
 | `rec-*` | Rekaman layar laptop: terminal, Swagger, log, Jest | Sesuai bagian |
+| `hook-*`, `hambatan-*`, `trotoar-*` | Footage tanpa presenter, sudah diisi klip stok | Tidak perlu direkam |
 
 Tidak ada shot yang merekam layar HP dengan kamera. Layar aplikasi di HP 3D adalah layar final dari Figma (lihat bagian berikut), bukan rekaman APK.
 
@@ -73,33 +74,20 @@ Berkasnya ada di `public/figma/`:
 
 Kalau frame di Figma berubah, ekspor ulang frame dengan ID yang sama. Berkas `-isi` perlu dirender ulang dari kode frame Content-nya.
 
-## Foto sekitar ITB dan aktor motion graphic
+## Footage stok
 
-Pembuka (1.1 sampai 1.3) dan penutup (9.1) tidak memakai klip video. Latarnya foto sekitar kampus ITB Ganesha, dan orang di dalamnya digambar sebagai aktor motion graphic, jadi tidak ada wajah orang asli yang perlu diburamkan.
+Shot tanpa Satria atau Evan memakai klip gratis dari [Mixkit](https://mixkit.co) dan [Coverr](https://coverr.co) yang boleh dipakai tanpa atribusi. Klipnya sudah dipotong dan dikonversi ke 1080p 30 fps di `public/stock/` dan ikut masuk Git:
 
-Semua foto karya A2613 di Wikimedia Commons, lisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Kreditnya ada di kartu akhir. Karena lisensinya share-alike, versi foto yang sudah diolah di `public/itb/` juga berlisensi CC BY-SA 4.0.
+| Berkas | Scene | Sumber |
+| --- | --- | --- |
+| `kursi-roda-penyeberangan.mp4` | 1.1 | Mixkit #13053 |
+| `tidak-ada-ramp.mp4` | 1.2, 9.1 | Mixkit #13055 |
+| `jalur-terhalang.mp4` | 1.2 | Coverr "Indian pedestrians" |
+| `tergenang-air.mp4` | 1.2 | Mixkit #6797 |
+| `penerangan-kurang.mp4` | 1.2 | Mixkit #27750 |
+| `kursi-roda-kosong.mp4` | 1.3 | Mixkit #4618 |
 
-| Berkas | Scene | Hambatan | Asal di Commons |
-| --- | --- | --- | --- |
-| `gerbang.jpg` | 1.1 | | Monumen "Institut Teknologi Bandung" di gerbang depan |
-| `jalan-kampus.jpg` | 1.2 | Tidak ada jalur pemandu | Jalan kampus dari gerbang depan (IMG_20250729_170222) |
-| `ganesha.jpg` | 1.2, 1.3, 9.1 | Jalur terhalang | Trotoar Jl. Ganesha di depan gerbang (Gerbang depan 3) |
-| `terowongan-malam.jpg` | 1.2 | Penerangan kurang | Terowongan pejalan kaki, diubah jadi suasana malam |
-| `cc-barat.jpg` | 1.2 | Tidak ada ramp | Tangga CC Barat |
-
-Pengolahan foto (dipotong, satu grading yang sama untuk semua foto supaya seragam):
-- kontras sedikit dinaikkan, hitam diangkat tipis, saturasi 0,9, highlight agak hangat, bayangan agak dingin, lalu sedikit dipertajam
-- pelat nomor mobil di `gerbang.jpg` diburamkan
-- satu orang di foto terowongan dihapus, lalu foto digelapkan menjadi malam dengan satu cahaya lampu
-
-Komponen terkait:
-- `components/PhotoShot.tsx`: menggerakkan kamera (geser dan zoom) di atas foto. Aktor digambar dalam koordinat piksel foto, jadi tetap menempel di tanah saat kamera bergerak. `FilmLook` menambah grain dan vignette.
-- `components/Actors.tsx`: aktor tampak belakang yang berjalan (tunanetra dengan tongkat, pejalan kaki berhijab, pejalan malam dengan senter HP), kursi roda tampak samping, motor tampak belakang, ikon tanya atau seru, dan garis putus-putus penanda hambatan.
-- `components/Ganesha.tsx`: susunan trotoar Jl. Ganesha dengan motor yang parkir di jalur pemandu, dipakai bersama oleh 1.2, 1.3, dan 9.1.
-
-Pergantian antarhambatan di 1.2 memakai whip pan (geser cepat dengan blur horizontal).
-
-STB di scene 4.2 digambar sebagai ilustrasi (`src/components/Stb.tsx`).
+Klip ini bukan lokasi ITB, jadi video tidak menyebut nama jalan. STB di scene 4.2 digambar sebagai ilustrasi (`src/components/Stb.tsx`).
 
 Berkas video di `public/footage/` tidak ikut masuk Git karena ukurannya besar.
 
@@ -133,8 +121,7 @@ src/
   components/       FlowStage (scene alur), Figma (layar aplikasi), HP, placeholder, kartu, terminal, logo, STB, dll.
   sketches/         sketsa penempatan objek untuk placeholder
 public/
-  itb/              foto sekitar kampus ITB untuk pembuka dan penutup
-  icons/            ikon hambatan dari Figma
+  stock/            klip stok untuk shot tanpa presenter
   figma/            layar final dari Figma StepSafe-UI-Mobile (halaman APK 1.1.0)
   fonts/            Atkinson Hyperlegible Next dan Mono
 ```

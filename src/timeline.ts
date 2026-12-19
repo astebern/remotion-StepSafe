@@ -13,8 +13,8 @@ export type PartDef = { id: string; number: string; title: string; tag: string |
 
 export const PARTS: PartDef[] = [
   { id: 'P1', number: '01', title: 'Pembuka', tag: null, scenes: [
-    { id: 'S1_1', title: '1.1 Kampus ITB Ganesha', frames: 150 },
-    { id: 'S1_2', title: '1.2 Hambatan satu per satu', frames: 348 },
+    { id: 'S1_1', title: '1.1 Roda di trotoar rusak', frames: 150 },
+    { id: 'S1_2', title: '1.2 Hambatan satu per satu', frames: 216 },
     { id: 'S1_3', title: '1.3 Pertanyaan di layar', frames: 165 },
     { id: 'S1_4', title: '1.4 Logo StepSafe', frames: 165 },
   ] },
