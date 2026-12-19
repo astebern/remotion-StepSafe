@@ -65,7 +65,7 @@ const CONTRIB = [
   { who: 'Satria Guna Darma', role: 'Mobile Developer (PWAM)', id: 'th-9-satria', items: ['Desain UI/UX dan sembilan layar', 'Navigasi, state, form, ApiService', 'Integrasi API dan penanganan error', '171 test Jest, APK rilis, branding'] },
 ];
 
-const LINKS = ['github.com/evantanuri/StepSafe', 'stepsafe.stei.fun/api/docs', 'stepsafe-int.stei.fun/api/docs', 'APK rilis: tautan di deskripsi video'];
+const LINKS = ['github.com/evantanuri/StepSafe', 'stepsafe.stei.fun/api/docs', 'stepsafe-int.stei.fun/api/docs', 'APK rilis: s.id/Vd4e8'];
 
 /** 9.2 Siapa mengerjakan apa */
 export const S9_2: React.FC = () => {
