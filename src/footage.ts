@@ -3,10 +3,9 @@
 // Selama `file` masih null, video menampilkan layar placeholder beserta panduan
 // penempatan objeknya.
 //
-// Shot tanpa Satria atau Evan memakai klip stok gratis di public/stock/
-// (Mixkit dan Coverr, boleh dipakai tanpa atribusi). Nilai `file` yang diawali
-// 'stock/' diambil dari folder itu. Kalau nanti punya footage sendiri, cukup
-// ganti nilainya.
+// Shot tanpa Satria atau Evan tidak lagi memakai klip video: pembuka dan penutup
+// memakai foto sekitar kampus ITB (public/itb) dengan aktor motion graphic,
+// lihat components/PhotoShot.tsx dan components/Actors.tsx.
 //
 // `trimBefore` dalam detik, untuk memotong awal klip. `playbackRate` di bawah 1
 // memperlambat klip.
@@ -18,16 +17,9 @@ export type FootageEntry = {
 };
 
 /** Path di dalam public/ untuk nilai `file`. */
-export const footageSrc = (file: string) => (file.startsWith('stock/') ? file : `footage/${file}`);
+export const footageSrc = (file: string) => `footage/${file}`;
 
 export const FOOTAGE: Record<string, FootageEntry> = {
-  // 1. Pembuka (stok)
-  'hook-kursi-roda': { file: 'stock/kursi-roda-penyeberangan.mp4', trimBefore: 0.2 },
-  'hambatan-ramp': { file: 'stock/tidak-ada-ramp.mp4', trimBefore: 0.2 },
-  'hambatan-terhalang': { file: 'stock/jalur-terhalang.mp4', trimBefore: 2.0 },
-  'hambatan-genangan': { file: 'stock/tergenang-air.mp4', trimBefore: 2.3 },
-  'hambatan-gelap': { file: 'stock/penerangan-kurang.mp4', trimBefore: 1.2 },
-  'trotoar-kursi-kosong': { file: 'stock/kursi-roda-kosong.mp4', trimBefore: 0.3 },
   // 2. Kenalan
   'th-2-1-satria': { file: null },
   'th-2-1-evan': { file: null },
@@ -62,8 +54,7 @@ export const FOOTAGE: Record<string, FootageEntry> = {
   'rec-8-1-jest': { file: null },
   'th-8-satria': { file: null },
   'th-8-2-evan': { file: null },
-  // 9. Penutup (stok, trotoar yang sama dengan pembuka)
-  'trotoar-penutup': { file: 'stock/tidak-ada-ramp.mp4', trimBefore: 0, playbackRate: 0.5 },
+  // 9. Penutup
   'th-9-satria': { file: null },
   'th-9-2-evan': { file: null },
 };

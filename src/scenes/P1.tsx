@@ -1,68 +1,142 @@
 import React from 'react';
-import { AbsoluteFill, Easing, Interactive, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, Img, Interactive, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { pop } from '../anim';
 import { Backdrop } from '../components/Backdrop';
 import { Chip } from '../components/Brutal';
 import { Logo } from '../components/Logo';
-import { ShootPlaceholder } from '../components/Placeholder';
+import { BackWalker, Emote, HazardOutline, perspective, WheelchairSide } from '../components/Actors';
+import { FilmLook, interp, PhotoShot, PlaceTag } from '../components/PhotoShot';
+import { bodyAt, GaneshaScene } from '../components/Ganesha';
 import { C, FONT } from '../theme';
 
-const Vignette: React.FC = () => (
-  <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(17,17,17,0) 55%, rgba(17,17,17,0.55) 100%)' }} />
-);
-
-/** 1.1 Roda di trotoar */
+/** 1.1 Kampus ITB Ganesha */
 export const S1_1: React.FC = () => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.06]);
+  const { fps } = useVideoConfig();
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
-      <div style={{ position: 'absolute', inset: 0, scale: String(zoom) }}>
-        <ShootPlaceholder id="hook-kursi-roda" kind="footage" width={1920} height={1080} title="Roda kursi roda di penyeberangan" muted />
-      </div>
-      <Vignette />
+      <PhotoShot src="gerbang.jpg" w={1920} h={1080} cam={[{ t: 0, cx: 960, cy: 540, zw: 1920 }, { t: 5, cx: 1010, cy: 470, zw: 1640 }]} />
+      <FilmLook />
+      <PlaceTag text="Jl. Ganesha, Bandung" p={pop(frame, fps, 0.8 * fps)} />
     </AbsoluteFill>
   );
 };
 
-// Kategori hambatan memakai label yang sama dengan form Lapor di aplikasi.
+/** Empat hambatan, tiap foto dari sekitar ITB dengan aktor motion graphic. */
+const HAZARD_LEN = 96;
+const HAZARD_OVERLAP = 12;
 const HAZARDS = [
-  { id: 'hambatan-ramp', label: 'Tidak ada ramp' },
-  { id: 'hambatan-terhalang', label: 'Jalur terhalang' },
-  { id: 'hambatan-genangan', label: 'Tergenang air' },
-  { id: 'hambatan-gelap', label: 'Penerangan kurang' },
+  { label: 'Tidak ada jalur pemandu', icon: 'walk' },
+  { label: 'Jalur terhalang', icon: 'hand-left' },
+  { label: 'Penerangan kurang', icon: 'bulb' },
+  { label: 'Tidak ada ramp', icon: 'accessibility' },
 ] as const;
 
-/** 1.2 Hambatan satu per satu */
-export const S1_2: React.FC = () => {
-  const { durationInFrames } = useVideoConfig();
-  const each = Math.floor(durationInFrames / HAZARDS.length);
+const HazardShot: React.FC<{ index: number }> = ({ index }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const h = HAZARDS[index];
+  const chip = pop(frame, fps, 8);
+  let shot: React.ReactNode = null;
+  if (index === 0) {
+    // Jalan dalam kampus dari gerbang: tidak ada ubin pemandu. Tunanetra berjalan menjauh.
+    const HZ = 485;
+    const pos = perspective({ x: 1010, y: 1290, h: bodyAt(1290, HZ) }, { x: 975, y: 820 }, HZ, interp(t, [0, 3.3], [0, 1]));
+    shot = (
+      <PhotoShot src="jalan-kampus.jpg" w={1920} h={2112} cam={[{ t: 0, cx: 960, cy: 780, zw: 1920 }, { t: 3.3, cx: 965, cy: 735, zw: 1760 }]}>
+        {(tt) => (
+          <>
+            <BackWalker x={pos.x} y={pos.y} h={pos.h} phase={tt * 6} cane look={{ shirt: '#F5A30F', pants: '#13233A', shoe: '#2B2B2B' }} />
+            <Emote x={pos.x} y={pos.y - pos.h * 1.03} size={pos.h * 0.26} p={pop(frame, fps, 1.7 * fps, 12)} mark="?" />
+          </>
+        )}
+      </PhotoShot>
+    );
+  } else if (index === 1) {
+    shot = (
+      <PhotoShot src="ganesha.jpg" w={1920} h={3412} cam={[{ t: 0, cx: 1000, cy: 2260, zw: 1920 }, { t: 3.3, cx: 1080, cy: 2230, zw: 1720 }]}>
+        {(tt) => <GaneshaScene t={tt} outline={pop(frame, fps, 0.5 * fps)} emote={pop(frame, fps, 1.9 * fps, 12)} />}
+      </PhotoShot>
+    );
+  } else if (index === 2) {
+    // Plaza terowongan di malam hari: hanya cahaya senter ponsel.
+    const pos = perspective({ x: 940, y: 1530, h: 330 }, { x: 955, y: 1120 }, 150, interp(t, [0, 3.3], [0, 1]));
+    shot = (
+      <PhotoShot src="terowongan-malam.jpg" w={1920} h={1963} cam={[{ t: 0, cx: 960, cy: 1000, zw: 1920 }, { t: 3.3, cx: 960, cy: 960, zw: 1740 }]}>
+        {(tt) => <BackWalker x={pos.x} y={pos.y} h={pos.h} phase={tt * 6.4} phone night look={{ shirt: '#5B6B7A', pants: '#2B2F36', backpack: '#F5A30F', shoe: '#2B2B2B' }} />}
+      </PhotoShot>
+    );
+  } else {
+    // Tangga CC Barat: kursi roda berhenti di kaki tangga.
+    const u = interp(t, [0, 2.1], [0, 1]);
+    const e = 1 - Math.pow(1 - u, 2.4);
+    const x = 330 + (1300 - 330) * e;
+    const y = 1046 + (1010 - 1046) * e;
+    const hh = 236 + (226 - 236) * e;
+    const dist = (x - 330) / (hh / 100);
+    shot = (
+      <PhotoShot src="cc-barat.jpg" w={1920} h={1080} cam={[{ t: 0, cx: 1000, cy: 650, zw: 1560 }, { t: 3.3, cx: 1180, cy: 660, zw: 1440 }]}>
+        {(tt) => (
+          <>
+            <HazardOutline d="M 1388 982 L 1700 846 L 1920 840 L 1920 1080 L 1760 1080 Z" p={pop(frame, fps, 1.6 * fps)} t={tt} width={7} />
+            <WheelchairSide x={x} y={y} h={hh} dist={dist} push={dist / 55} look={{ shirt: '#F5A30F', pants: '#13233A', shoe: '#2B2B2B' }} />
+            <Emote x={x - 2} y={y - hh * 0.92} size={hh * 0.34} p={pop(frame, fps, 2.2 * fps, 12)} mark="?" />
+          </>
+        )}
+      </PhotoShot>
+    );
+  }
   return (
-    <AbsoluteFill style={{ backgroundColor: C.ink }}>
-      {HAZARDS.map((h, i) => (
-        <Sequence key={h.id} from={i * each} durationInFrames={i === HAZARDS.length - 1 ? durationInFrames - i * each : each} name={h.label}>
-          <HazardShot {...h} />
-        </Sequence>
-      ))}
+    <AbsoluteFill>
+      {shot}
+      <FilmLook />
+      <div style={{ position: 'absolute', right: 90, top: 90, opacity: chip, translate: `${(1 - chip) * 40}px 0px` }}>
+        <Chip size={40} bg={C.card}>
+          <Img src={staticFile(`icons/${h.icon}.svg`)} style={{ width: 40, height: 40 }} />
+          {h.label}
+        </Chip>
+      </div>
     </AbsoluteFill>
   );
 };
 
-const HazardShot: React.FC<{ id: string; label: string }> = ({ id, label }) => {
+/** 1.2 Hambatan satu per satu, berpindah dengan geser cepat dan blur gerak */
+export const S1_2: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const p = pop(frame, fps, 4);
-  const zoom = interpolate(frame, [0, 60], [1.03, 1.08]);
+  const { width } = useVideoConfig();
+  const step = HAZARD_LEN - HAZARD_OVERLAP;
   return (
-    <AbsoluteFill>
-      <div style={{ position: 'absolute', inset: 0, scale: String(zoom) }}>
-        <ShootPlaceholder id={id} kind="footage" width={1920} height={1080} title={label} muted />
-      </div>
-      <Vignette />
-      <div style={{ position: 'absolute', right: 90, top: 90, opacity: p, translate: `${(1 - p) * 40}px 0px` }}>
-        <Chip size={40}>{label}</Chip>
-      </div>
+    <AbsoluteFill style={{ backgroundColor: C.ink, overflow: 'hidden' }}>
+      <svg width={0} height={0} style={{ position: 'absolute' }}>
+        {HAZARDS.map((_, i) => {
+          const local = frame - i * step;
+          const inT = interpolate(local, [0, HAZARD_OVERLAP], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+          const outT = interpolate(local, [HAZARD_LEN - HAZARD_OVERLAP, HAZARD_LEN], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+          const b = 40 * Math.sin(Math.PI * (i > 0 ? inT : 1)) + 40 * Math.sin(Math.PI * (i < HAZARDS.length - 1 ? outT : 0));
+          return (
+            <filter key={i} id={`whip${i}`} x="-5%" y="0%" width="110%" height="100%">
+              <feGaussianBlur stdDeviation={`${b.toFixed(2)} 0`} />
+            </filter>
+          );
+        })}
+      </svg>
+      {HAZARDS.map((h, i) => {
+        const local = frame - i * step;
+        if (local < 0 || local >= HAZARD_LEN) return null;
+        const e = Easing.bezier(0.65, 0, 0.35, 1);
+        const inT = i > 0 ? interpolate(local, [0, HAZARD_OVERLAP], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: e }) : 1;
+        const outT = i < HAZARDS.length - 1 ? interpolate(local, [HAZARD_LEN - HAZARD_OVERLAP, HAZARD_LEN], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: e }) : 0;
+        const x = (1 - inT) * width - outT * width;
+        const blurring = (i > 0 && local < HAZARD_OVERLAP) || (i < HAZARDS.length - 1 && local >= HAZARD_LEN - HAZARD_OVERLAP);
+        return (
+          <Sequence key={h.label} from={i * step} durationInFrames={HAZARD_LEN} name={h.label} layout="none">
+            <AbsoluteFill style={{ translate: `${x}px 0px`, filter: blurring ? `url(#whip${i})` : undefined }}>
+              <HazardShot index={i} />
+            </AbsoluteFill>
+          </Sequence>
+        );
+      })}
     </AbsoluteFill>
   );
 };
@@ -74,8 +148,8 @@ export const S1_3: React.FC = () => {
   const words = ['Trotoar', 'ini', 'bisa', 'dilewati'];
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
-      <div style={{ position: 'absolute', inset: 0, scale: String(interpolate(frame, [0, 165], [1.08, 1.0])) }}>
-        <ShootPlaceholder id="trotoar-kursi-kosong" kind="footage" width={1920} height={1080} title="Kursi roda kosong di trotoar" muted />
+      <div style={{ position: 'absolute', inset: 0 }}>
+        <PhotoShot src="ganesha.jpg" w={1920} h={3412} cam={[{ t: 0, cx: 1000, cy: 2330, zw: 1920 }, { t: 5.5, cx: 1000, cy: 2200, zw: 1920 }]} />
       </div>
       <AbsoluteFill style={{ backgroundColor: 'rgba(17,17,17,0.55)' }} />
       <div style={{ position: 'absolute', left: 170, top: 250, width: 1700, fontFamily: FONT, fontWeight: 800, fontSize: 118, lineHeight: 1.1, color: '#FFF6E5' }}>
@@ -120,7 +194,7 @@ export const S1_4: React.FC = () => {
   return (
     <Backdrop tone="navy">
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-        <Logo width={330} buildFrom={4} hopFrom={2.2 * fps} />
+        <Logo width={330} hopFrom={0} />
         <Interactive.Div
           name="Nama aplikasi"
           style={{

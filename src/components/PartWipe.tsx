@@ -23,7 +23,7 @@ export const PartWipe: React.FC = () => {
     >
       {logo ? (
         <div style={{ position: 'absolute', left: 0.7 * width - 70, top: 300 + height / 2 - 95, rotate: '6deg' }}>
-          <Logo width={140} />
+          <Logo width={140} hopFrom={0} />
         </div>
       ) : null}
     </div>

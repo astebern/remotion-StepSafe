@@ -1,26 +1,14 @@
 // Sketsa penempatan objek untuk layar placeholder. Koordinat dalam piksel kotak
-// placeholder (w x h). Amber = subjek utama, putih = lingkungan, teks = arahan.
+// placeholder (w x h). Amber = subjek utama, teks = arahan.
 import React from 'react';
 
 const AMB = '#F5A30F';
-const WH = 'rgba(255,246,229,0.55)';
 const sz = (w: number) => Math.max(16, 28 * (w / 1920));
 
 const Label: React.FC<{ x: number; y: number; w: number; children: string; anchor?: 'start' | 'middle' | 'end'; color?: string }> = ({ x, y, w, children, anchor = 'start', color = '#FFF6E5' }) => (
   <text x={x} y={y} fill={color} fontSize={sz(w)} fontFamily="Atkinson Next, sans-serif" fontWeight={700} textAnchor={anchor} opacity={0.9}>
     {children}
   </text>
-);
-
-const Sidewalk = (w: number, h: number, vx = 0.55, vy = 0.36) => (
-  <g stroke={WH} strokeWidth={3} fill="none">
-    <line x1={0} y1={h * vy} x2={w} y2={h * vy} strokeDasharray="6 10" />
-    <line x1={w * 0.08} y1={h} x2={w * vx - w * 0.05} y2={h * vy} />
-    <line x1={w * 0.98} y1={h} x2={w * vx + w * 0.07} y2={h * vy} />
-    {[0.55, 0.7, 0.86].map((t) => (
-      <line key={t} x1={w * (0.08 + (vx - 0.13) * (1 - t) * 1.0)} y1={h * (vy + (1 - vy) * t)} x2={w * (0.98 - (0.98 - vx - 0.07) * (1 - t))} y2={h * (vy + (1 - vy) * t)} />
-    ))}
-  </g>
 );
 
 /** Panduan framing talking head. `side` menentukan posisi kepala. */
@@ -39,15 +27,6 @@ export const talkingHead = (side: 'left' | 'center' | 'right') => (w: number, h:
     </g>
   );
 };
-
-export const penutupPin = (w: number, h: number) => (
-  <g>
-    {Sidewalk(w, h, 0.6, 0.4)}
-    <circle cx={w * 0.5} cy={h * 0.66} r={42} stroke={AMB} strokeWidth={5} fill="none" strokeDasharray="10 8" />
-    <Label x={w * 0.54} y={h * 0.62} w={w} color={AMB}>pin laporan muncul di titik ini</Label>
-    <Label x={w * 0.05} y={h * 0.2} w={w}>sudut sama dengan shot pembuka 1.2</Label>
-  </g>
-);
 
 /** Versi ringkas tanpa teks, untuk jendela PiP kecil. */
 export const talkingHeadMini = (w: number, h: number) => {
