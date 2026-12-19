@@ -130,7 +130,7 @@ const EndCard: React.FC = () => {
       <div style={{ position: 'absolute', left: 160, right: 160, bottom: 110, fontFamily: FONT, color: C.cream, opacity: pop(frame, fps, 45) }}>
         <div style={{ fontSize: 30, fontWeight: 700 }}>K01 · II3160 Teknologi Sistem Terintegrasi × II3140 Pengembangan Aplikasi Web dan Mobile · STEI ITB 2026</div>
         <div style={{ fontSize: 22, opacity: 0.75, marginTop: 8 }}>Data: Open-Meteo · © OpenStreetMap contributors · CuliNear (K02 The Deadliners) · BerangkatPas (K02)</div>
-        <div style={{ fontSize: 22, opacity: 0.75, marginTop: 4 }}>Footage stok: Mixkit dan Coverr</div>
+        <div style={{ fontSize: 22, opacity: 0.75, marginTop: 4 }}>Footage stok: Mixkit, Coverr, Pixabay, dan Pexels</div>
       </div>
     </Backdrop>
   );
