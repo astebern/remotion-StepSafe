@@ -49,10 +49,12 @@ type Props = {
   buildFrom?: number | null;
   /** Frame mulai lompatan bergantian seperti splash aplikasi. null = diam. */
   hopFrom?: number | null;
+  /** Jumlah siklus lompatan sebelum logo diam. */
+  hopCycles?: number;
   style?: React.CSSProperties;
 };
 
-export const Logo: React.FC<Props> = ({ width, buildFrom = null, hopFrom = null, style }) => {
+export const Logo: React.FC<Props> = ({ width, buildFrom = null, hopFrom = null, hopCycles = 2, style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const k = width / LOGO_SIZE.width;
@@ -70,7 +72,7 @@ export const Logo: React.FC<Props> = ({ width, buildFrom = null, hopFrom = null,
       dy += (1 - p) * -height * 0.9;
       op = interpolate(t, [0, 5], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
     }
-    if (hopFrom !== null && frame >= hopFrom) {
+    if (hopFrom !== null && frame >= hopFrom && (frame - hopFrom) * msPerFrame < hopCycles * cycle) {
       const ms = ((frame - hopFrom) * msPerFrame) % cycle;
       const local = ms - index * 150;
       if (local >= 0 && local < 180) dy -= lift * Easing.out(Easing.quad)(local / 180);

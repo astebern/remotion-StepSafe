@@ -5,7 +5,7 @@ import { PartWipe } from '../components/PartWipe';
 import { PARTS, PART_WIPE, partFrames } from '../timeline';
 import { PART_COMPONENTS } from './parts';
 
-/** Video lengkap: sembilan bagian dengan sapuan panel di setiap pergantian bagian. */
+/** Video lengkap: sembilan bagian dengan transisi lajur ubin pemandu di setiap pergantian bagian. */
 export const FullVideo: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: '#111111' }}>
     <TransitionSeries>
