@@ -4,11 +4,8 @@
 // mendorong ke bagian layar yang sedang dipakai, memiringkan HP saat layar
 // berganti, lalu kembali. Elemen UI bisa keluar dari layar (breakout) di momen penting.
 import React from 'react';
-import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { Video } from '@remotion/media';
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { pop, prog } from '../anim';
-import { FOOTAGE, footageSrc } from '../footage';
-import { SHOW_GUIDES } from '../guides';
 import { talkingHeadMini } from '../sketches';
 import { C, FONT } from '../theme';
 import { Chip } from './Brutal';
@@ -77,28 +74,18 @@ export const poseAt = (keys: CamKey[], t: number, base: Pose): Pose => {
 const drift = (t: number): Pose => ({ x: 0, y: Math.sin(t * 1.1) * 5, s: 0, ry: Math.sin(t * 0.7) * 1.6, rx: Math.cos(t * 0.9) * 1.1, rz: Math.sin(t * 0.5) * 0.4 });
 
 type ScreenProps = {
+  /** Layar aplikasi dari Figma (lihat components/Figma.tsx), dalam koordinat asli 390 x 844. */
   screen?: React.ReactNode;
+  /** Lapisan interaksi di atas layar: ketukan jari dan sejenisnya. Ikut terbawa saat breakout. */
   mock?: React.ReactNode;
-  recId?: string;
 };
 
-/** Isi layar dalam koordinat asli: rekaman APK bila sudah ada, selain itu layar Figma dan mock. */
-const ScreenContent: React.FC<ScreenProps> = ({ screen, mock, recId }) => {
-  const { fps } = useVideoConfig();
-  const rec = recId ? FOOTAGE[recId] : undefined;
-  if (rec?.file) {
-    return (
-      <Video src={staticFile(footageSrc(rec.file))} trimBefore={Math.round((rec.trimBefore ?? 0) * fps)} muted objectFit="cover"
-        style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height: NATIVE_H }} />
-    );
-  }
-  return (
-    <>
-      {screen}
-      {mock}
-    </>
-  );
-};
+const ScreenContent: React.FC<ScreenProps> = ({ screen, mock }) => (
+  <>
+    {screen}
+    {mock}
+  </>
+);
 
 // Setiap lapisan HP adalah elemen datar sendiri dengan transform perspective() yang sama
 // (titik asal di tengah HP), tanpa transform-style: preserve-3d. Dengan begitu crossfade
@@ -110,7 +97,6 @@ const Phone3D: React.FC<ScreenProps & { pose: Pose; overlay?: React.ReactNode; b
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const R = 58 * K * 1.3;
-  const recorded = Boolean(screen.recId && FOOTAGE[screen.recId]?.file);
   const live = breakouts.map((b) => {
     const p = prog(frame, b.from * fps, b.from * fps + 14, Easing.bezier(0.2, 1.3, 0.4, 1)) * (1 - prog(frame, b.to * fps - 12, b.to * fps, CAM_EASE));
     return { b, p: Math.max(0, p) };
@@ -165,14 +151,6 @@ const Phone3D: React.FC<ScreenProps & { pose: Pose; overlay?: React.ReactNode; b
           </div>
         );
       })}
-      {!recorded && SHOW_GUIDES ? (
-        <div style={{ ...layer('translateZ(30px)'), left: pose.x - PHONE_W / 2 - 40, width: PHONE_W + 80 }}>
-          <div style={{ position: 'absolute', right: 10, top: 40, rotate: '6deg', whiteSpace: 'nowrap', textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 17, lineHeight: 1.2, color: C.ink, backgroundColor: C.amberSoft, border: `3px dashed ${C.ink}`, borderRadius: 12, padding: '4px 10px' }}>
-            LAYAR FIGMA
-            <div style={{ fontWeight: 600, fontSize: 13 }}>ganti: {screen.recId ?? 'rekaman APK'}</div>
-          </div>
-        </div>
-      ) : null}
     </>
   );
 };
@@ -302,25 +280,4 @@ const poseFace = (keys: FaceKey[], t: number, base: { x: number; y: number; w: n
   if (keys.length === 0) return base;
   const p = poseAt(keys.map((k) => ({ t: k.t, x: k.x, y: k.y, s: k.w })), t, { x: base.x, y: base.y, s: base.w, ry: 0, rx: 0, rz: 0 });
   return { x: p.x, y: p.y, w: p.s };
-};
-
-/** Gambar layar dari public/screens dengan header (dan footer) tetap saat digulir. */
-export const ScrollScreen: React.FC<{ src: string; scroll: number; height?: number; headerH?: number; footerFrom?: number; below?: React.ReactNode; belowTop?: number }> = ({
-  src, scroll, height = NATIVE_H, headerH = 100, footerFrom, below, belowTop = 0,
-}) => {
-  const img = staticFile(`screens/${src}`);
-  return (
-    <div style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height: NATIVE_H, backgroundColor: C.cream, overflow: 'hidden' }}>
-      <Img src={img} style={{ position: 'absolute', left: 0, top: -scroll, width: NATIVE_W, height }} />
-      {below ? <div style={{ position: 'absolute', left: 0, top: belowTop - scroll, width: NATIVE_W }}>{below}</div> : null}
-      <div style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height: headerH, overflow: 'hidden' }}>
-        <Img src={img} style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height }} />
-      </div>
-      {footerFrom !== undefined ? (
-        <div style={{ position: 'absolute', left: 0, top: footerFrom, width: NATIVE_W, height: NATIVE_H - footerFrom, overflow: 'hidden' }}>
-          <Img src={img} style={{ position: 'absolute', left: 0, top: -footerFrom, width: NATIVE_W, height }} />
-        </div>
-      ) : null}
-    </div>
-  );
 };

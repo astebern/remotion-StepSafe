@@ -1,36 +1,28 @@
 import React from 'react';
-import { Img, staticFile, useVideoConfig } from 'remotion';
-import { Video } from '@remotion/media';
-import { FOOTAGE, footageSrc } from '../footage';
-import { SHOW_GUIDES } from '../guides';
-import { C, FONT } from '../theme';
+import { Img } from 'remotion';
+import { C } from '../theme';
+import { figSrc } from './Figma';
 
 const NATIVE_W = 390;
 const NATIVE_H = 844;
 
 type Props = {
-  /** Nama berkas di public/screens (layar Figma sebagai pengganti sementara). */
+  /** ID frame Figma di public/figma, misalnya "H01". */
   screen: string;
-  /** Kunci rekaman layar APK di footage.ts. Bila sudah diisi, video menggantikan layar Figma. */
-  recId?: string;
   /** Tinggi layar di video, dalam piksel. */
   height: number;
   /** Geser isi layar ke atas (satuan piksel layar asli 390 x 844), untuk layar panjang. */
   scroll?: number;
   /** Lapisan di atas layar, digambar dalam koordinat layar asli (lebar 390). */
   children?: React.ReactNode;
-  showTag?: boolean;
   style?: React.CSSProperties;
 };
 
 /** Bingkai HP gaya neo-brutalist berisi layar aplikasi. */
-export const Phone: React.FC<Props> = ({ screen, recId, height, scroll = 0, children, showTag = true, style }) => {
-  const { fps } = useVideoConfig();
+export const Phone: React.FC<Props> = ({ screen, height, scroll = 0, children, style }) => {
   const k = height / NATIVE_H;
   const width = NATIVE_W * k;
   const bezel = 14 * k * 1.6;
-  const rec = recId ? FOOTAGE[recId] : undefined;
-  const recorded = Boolean(rec?.file);
   return (
     <div style={{ position: 'relative', width: width + bezel * 2, height: height + bezel * 2, ...style }}>
       <div
@@ -40,26 +32,10 @@ export const Phone: React.FC<Props> = ({ screen, recId, height, scroll = 0, chil
         }}
       />
       <div style={{ position: 'absolute', left: bezel, top: bezel, width, height, borderRadius: 40 * k * 1.2, overflow: 'hidden', backgroundColor: C.cream }}>
-        {recorded ? (
-          <Video src={staticFile(footageSrc(rec!.file!))} trimBefore={Math.round((rec!.trimBefore ?? 0) * fps)} muted objectFit="cover" style={{ width, height }} />
-        ) : screen ? (
-          <Img src={staticFile(`screens/${screen}`)} style={{ position: 'absolute', left: 0, top: -scroll * k, width, height: 'auto' }} />
-        ) : null}
+        {screen ? <Img src={figSrc(screen)} style={{ position: 'absolute', left: 0, top: -scroll * k, width, height: 'auto' }} /> : null}
         <div style={{ position: 'absolute', left: 0, top: 0, width: NATIVE_W, height: NATIVE_H, scale: String(k), transformOrigin: '0 0' }}>{children}</div>
       </div>
       <div style={{ position: 'absolute', left: '50%', top: bezel + 10 * k, width: 110 * k, height: 32 * k, marginLeft: -55 * k, borderRadius: 999, backgroundColor: C.ink }} />
-      {showTag && !recorded && SHOW_GUIDES ? (
-        <div
-          style={{
-            position: 'absolute', right: -26, top: 54 * k, rotate: '6deg', whiteSpace: 'nowrap', textAlign: 'center',
-            fontFamily: FONT, fontWeight: 800, fontSize: 18, lineHeight: 1.2, color: C.ink,
-            backgroundColor: C.amberSoft, border: `3px dashed ${C.ink}`, borderRadius: 12, padding: '4px 10px',
-          }}
-        >
-          LAYAR FIGMA
-          <div style={{ fontWeight: 600, fontSize: 14 }}>ganti: {recId ?? 'rekaman APK'}</div>
-        </div>
-      ) : null}
     </div>
   );
 };

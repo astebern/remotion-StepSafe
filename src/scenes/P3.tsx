@@ -1,51 +1,63 @@
 import React from 'react';
-import { Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { pop, prog } from '../anim';
 import { Card, Chip } from '../components/Brutal';
 import { CodePanel } from '../components/CodePanel';
-import { FlowStage, focus, REST, ScrollScreen } from '../components/FlowStage';
-import { DetailLaporan, KirimDialog, LaporLanjutan, SessionBanner } from '../components/MockScreens';
+import { Dialog, Fade, Frame, maxScroll, onScreen, Patch, Push, Scroll } from '../components/Figma';
+import { FlowStage, focus, REST } from '../components/FlowStage';
 import { Highlight, Tap } from '../components/Phone';
 import { VoNote } from '../components/VoNote';
 import { C, FONT, TINT } from '../theme';
 
 const R = REST.left;
-const FULL: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 390, height: 844 };
 const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const EASE = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 /** Sorotan yang muncul di `a` dan hilang di `b` (detik). */
 const hl = (frame: number, fps: number, a: number, b: number) => prog(frame, a * fps, a * fps + 14) * (1 - prog(frame, b * fps - 10, b * fps));
+/** Transisi singkat mulai detik `a`. */
+const tr = (frame: number, fps: number, a: number, d = 0.35) => prog(frame, a * fps, (a + d) * fps, EASE);
 
 /** 3.1 Buka aplikasi di lokasi */
 export const S3_1: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const splash = interpolate(frame, [3 * fps, 3.5 * fps], [1, 0], CLAMP);
   return (
     <FlowStage
       role="Pelapor" who="Satria" faceId="fc-3-1-satria" faceTitle="Satria: buka aplikasi dan masuk" tint={TINT.pelapor}
-      recId="rec-3-1-login"
-      screen={<Img src={staticFile('screens/login.png')} style={FULL} />}
+      screen={
+        <Fade p={tr(frame, fps, 8.1, 0.4)}
+          from={
+            <Fade p={tr(frame, fps, 3.2, 0.4)}
+              from={<Frame id="A01" />}
+              to={<Fade p={tr(frame, fps, 5.8, 0.25)} from={<Frame id="A02" />} to={<Frame id="A02b" />} />}
+            />
+          }
+          to={<Frame id="B01" />}
+        />
+      }
       mock={
         <>
-          <Img src={staticFile('screens/splash.png')} style={{ ...FULL, opacity: splash }} />
-          <Tap x={195} y={728} progress={prog(frame, 5.8 * fps, 6.7 * fps)} />
-          <SessionBanner p={prog(frame, 10.4 * fps, 11 * fps)} />
+          <Tap x={300} y={712} progress={prog(frame, 5.5 * fps, 6.3 * fps)} />
+          <Tap x={195} y={770} progress={prog(frame, 7.6 * fps, 8.4 * fps)} />
         </>
       }
+      overlay={<Highlight x={42} y={498} w={306} h={157} progress={hl(frame, fps, 6.2, 7.5)} />}
       steps={[
-        { at: 0, title: 'Buka StepSafe di lokasi', body: 'Laporan dimulai di trotoar, saat hambatannya masih di depan mata.' },
-        { at: 5.0, title: 'Masuk dengan akun', body: 'Token JWT disimpan terenkripsi di SecureStore, lalu dikirim sebagai Authorization: Bearer.', tags: ['JWT', 'SecureStore'] },
+        { at: 0, title: 'Buka StepSafe di lokasi', body: 'Layar awal memulihkan sesi dari token yang tersimpan di SecureStore.', tags: ['SecureStore'] },
+        { at: 4.4, title: 'Masuk dengan akun', body: 'Email dan password ditukar token JWT, lalu dikirim sebagai Authorization: Bearer.', tags: ['JWT'] },
         { at: 9.6, title: 'Token kedaluwarsa?', body: 'Server membalas 401, aplikasi keluar sendiri ke layar Masuk. Draf laporan tetap aman.', tags: ['401'] },
       ]}
       cam={[
         { t: 0, x: 2350, y: 600, s: 0.9, ry: -48, rx: 10, rz: 4 },
         { t: 1.3, ...R },
-        { t: 3.6 },
-        { t: 4.8, ...focus(195, 650, 1.5, R.x), ry: -8, rx: 2 },
-        { t: 7.0 },
+        { t: 1.8 },
+        { t: 2.6, ...focus(195, 470, 1.3, R.x), ry: -9 },
+        { t: 3.5 },
+        { t: 4.5, ...focus(195, 640, 1.45, R.x, 560), ry: -8, rx: 2 },
+        { t: 7.2 },
         { t: 8.0, ...R, ry: -5 },
         { t: 9.8 },
-        { t: 10.8, ...focus(195, 160, 1.42, R.x, 470), ry: -16, rx: 5 },
+        { t: 10.8, ...focus(195, 330, 1.25, R.x), ry: -14, rx: 4 },
         { t: 12.5 },
         { t: 13.4, ...R },
       ]}
@@ -60,39 +72,46 @@ export const S3_2: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const nav = pop(frame, fps, 13.4 * fps);
+  const radius = tr(frame, fps, 4.75, 0.25) * (1 - tr(frame, fps, 6.95, 0.25));
   return (
     <FlowStage
       role="Pelapor" who="Satria" faceId="fc-3-2-satria" faceTitle="Satria: peta, radius, skor area" tint={TINT.pelapor}
-      recId="rec-3-2-peta"
-      screen={<Img src={staticFile('screens/peta.png')} style={FULL} />}
-      overlay={
+      screen={<Fade p={radius} from={<Frame id="B01" />} to={<Frame id="B02" />} />}
+      mock={
         <>
-          <Highlight x={175} y={246} w={40} h={50} radius={25} progress={hl(frame, fps, 1.3, 3.9)} />
-          <Highlight x={86} y={184} w={218} h={218} radius={109} progress={hl(frame, fps, 4.3, 6.8)} />
-          <Highlight x={20} y={620} w={352} h={116} progress={hl(frame, fps, 6.9, 7.5)} />
-          <Highlight x={0} y={764} w={390} h={78} radius={8} progress={hl(frame, fps, 10.6, 12.8)} />
+          <Tap x={360} y={162} progress={prog(frame, 4.5 * fps, 5.3 * fps)} />
+          <Tap x={359} y={328} progress={prog(frame, 5.7 * fps, 6.5 * fps)} />
+          <Tap x={360} y={162} progress={prog(frame, 6.7 * fps, 7.5 * fps)} />
         </>
       }
-      breakouts={[{ from: 7.6, to: 10.1, rect: [20, 620, 352, 116], dx: 330, dy: -170, z: 200, k: 1.3, label: 'Walkability Index' }]}
+      overlay={
+        <>
+          <Highlight x={181} y={274} w={28} h={40} radius={20} progress={hl(frame, fps, 1.3, 3.9)} />
+          <Highlight x={278} y={192} w={104} h={204} progress={hl(frame, fps, 5.3, 6.9)} />
+          <Highlight x={18} y={614} w={354} h={142} progress={hl(frame, fps, 7.2, 7.8)} />
+          <Highlight x={0} y={772} w={390} h={72} radius={8} progress={hl(frame, fps, 10.6, 12.8)} />
+        </>
+      }
+      breakouts={[{ from: 7.8, to: 10.1, rect: [18, 614, 354, 142], dx: 330, dy: -170, z: 200, k: 1.3, label: 'Walkability Index' }]}
       steps={[
         { at: 0, title: 'Titik area dari GPS', body: 'Izin lokasi ditolak? Titik awal jatuh ke Kampus ITB Ganesha.' },
         { at: 3.9, title: 'Radius 500 m', body: 'Pilihan 250, 500, 1000, dan 2000 m. Dikirim saat jari dilepas.' },
-        { at: 6.9, title: 'Skor 56 · Cukup', body: 'Walkability Index dari laporan terverifikasi di radius ini.' },
+        { at: 7.2, title: 'Skor 56 · Cukup', body: 'Walkability Index dari laporan terverifikasi di radius ini.' },
         { at: 10.2, title: 'Lima tab', body: 'Peta, Ringkasan, Lapor, Tujuan, dan Profil.' },
         { at: 12.8, title: 'Struktur navigasi', body: 'Native stack di luar, bottom tab di dalam. AreaContext membagi titik dan radius ke tiga layar.' },
       ]}
       cam={[
         { t: 0, ...R },
         { t: 0.5 },
-        { t: 1.3, ...focus(195, 285, 1.55, R.x), ry: -9 },
+        { t: 1.3, ...focus(195, 300, 1.55, R.x), ry: -9 },
         { t: 3.9 },
-        { t: 4.7, ...focus(195, 290, 1.32, R.x), ry: -14, rz: -1.5 },
-        { t: 6.8 },
-        { t: 7.5, ...R, ry: -20 },
+        { t: 4.6, ...focus(300, 250, 1.45, R.x, 500), ry: -14, rz: -1.5 },
+        { t: 7.0 },
+        { t: 7.7, ...R, ry: -20, rz: 0 },
         { t: 10.0 },
         { t: 10.8, ...focus(195, 790, 1.35, R.x, 600), ry: -10, rx: 14 },
         { t: 12.6 },
-        { t: 13.4, ...R, ry: -7 },
+        { t: 13.4, ...R, ry: -7, rx: 3 },
         { t: 16.6 },
         { t: 17.5, ...R },
       ]}
@@ -117,11 +136,20 @@ export const S3_2: React.FC = () => {
   );
 };
 
-/** Posisi gulir form Laporkan Kondisi (detik → piksel layar asli). */
-const laporScroll = (t: number) => interpolate(t, [7.0, 8.2, 12.8, 13.6], [0, 520, 520, 600], { ...CLAMP, easing: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2) });
+/** Posisi gulir form Laporkan Kondisi (detik → piksel isi). 835 = paling bawah. */
+const LAPOR_END = maxScroll('D01');
+const laporScroll = (t: number) => interpolate(t, [7.0, 8.2, 12.8, 13.6], [0, 520, 520, LAPOR_END], { ...CLAMP, easing: EASE });
+/** Bagian form yang berubah saat diketuk, dalam koordinat isi D01. */
+const CHIP_JALUR: [number, number, number, number] = [32, 657, 158, 48];
+const CHIP_BERAT: [number, number, number, number] = [130, 1000, 84, 48];
+const SWITCH: [number, number, number, number] = [315, 1069, 46, 29];
 
-const LaporForm: React.FC<{ scroll: number; category: number | null; severity: number | null; barrier: boolean; error?: boolean }> = ({ scroll, ...rest }) => (
-  <ScrollScreen src="lapor.png" scroll={scroll} footerFrom={676} belowTop={636} below={<LaporLanjutan {...rest} />} />
+const LaporForm: React.FC<{ scroll: number; jalur: number; berat: number; sw: number }> = ({ scroll, jalur, berat, sw }) => (
+  <Scroll id="D01" isi="D01pre" scroll={scroll}>
+    <Patch isi="D01" rect={CHIP_JALUR} p={jalur} />
+    <Patch isi="D01" rect={CHIP_BERAT} p={berat} />
+    <Patch isi="D01" rect={SWITCH} p={sw} />
+  </Scroll>
 );
 
 /** 3.3 Isi laporan */
@@ -130,54 +158,50 @@ export const S3_3: React.FC = () => {
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const scroll = laporScroll(t);
-  const category = t > 9.0 ? 2 : null;
-  const severity = t > 9.9 ? 4 : null;
-  const barrier = t > 10.6;
-  const error = t > 14.2 && t < 16.2;
+  const y = (contentY: number) => onScreen(contentY, scroll);
   return (
     <FlowStage
       role="Pelapor" who="Satria" faceId="fc-3-3-satria" faceTitle="Satria: mengisi form laporan" tint={TINT.pelapor}
-      recId="rec-3-3-lapor"
-      screen={<LaporForm scroll={scroll} category={category} severity={severity} barrier={barrier} error={error} />}
+      screen={<LaporForm scroll={scroll} jalur={tr(frame, fps, 9.0, 0.2)} berat={tr(frame, fps, 9.9, 0.2)} sw={tr(frame, fps, 10.6, 0.2)} />}
       mock={
         <>
-          <Tap x={92} y={243} progress={prog(frame, 8.7 * fps, 9.5 * fps)} />
-          <Tap x={70} y={436} progress={prog(frame, 9.6 * fps, 10.4 * fps)} />
-          <Tap x={334} y={486} progress={prog(frame, 10.3 * fps, 11.1 * fps)} />
-          <Tap x={195} y={716} progress={prog(frame, 17.8 * fps, 18.7 * fps)} />
+          <Tap x={109} y={y(679)} progress={prog(frame, 8.8 * fps, 9.6 * fps)} />
+          <Tap x={170} y={y(1022)} progress={prog(frame, 9.7 * fps, 10.5 * fps)} />
+          <Tap x={338} y={y(1082)} progress={prog(frame, 10.4 * fps, 11.2 * fps)} />
+          <Tap x={195} y={y(1413)} progress={prog(frame, 17.8 * fps, 18.7 * fps)} />
         </>
       }
       overlay={
         <>
-          <Highlight x={16} y={110} w={358} h={70} progress={hl(frame, fps, 0.9, 3.6)} />
-          <Highlight x={16} y={545} w={358} h={62} progress={hl(frame, fps, 4.4, 6.9)} />
-          <Highlight x={16} y={476} w={358} h={160} progress={hl(frame, fps, 13.8, 16.3)} />
-          <Highlight x={16} y={690} w={358} h={56} progress={hl(frame, fps, 16.8, 19.2)} />
+          <Highlight x={16} y={y(16)} w={358} h={74} progress={hl(frame, fps, 0.9, 3.6)} />
+          <Highlight x={34} y={y(346)} w={322} h={128} progress={hl(frame, fps, 4.4, 6.9)} />
+          <Highlight x={34} y={y(1192)} w={322} h={157} progress={hl(frame, fps, 13.8, 16.3)} />
+          <Highlight x={16} y={y(1389)} w={358} h={48} progress={hl(frame, fps, 16.8, 19.2)} />
         </>
       }
-      breakouts={[{ from: 11.3, to: 12.9, rect: [16, 116, 358, 424], dx: 290, dy: -10, z: 170, k: 1.12, label: 'Kondisi trotoar' }]}
+      breakouts={[{ from: 11.3, to: 12.9, rect: [16, onScreen(539, 520), 358, 589], dx: 300, dy: 0, z: 170, k: 1.0, label: 'Kondisi trotoar' }]}
       steps={[
         { at: 0, title: 'Draf tersimpan otomatis', body: 'Isian form tidak hilang walau aplikasi tertutup atau sesi berakhir.' },
-        { at: 3.6, title: 'Titik dari GPS', body: 'Lintang dan bujur terisi sendiri. Bisa juga dipilih lewat Cari Lokasi.' },
-        { at: 7.0, title: 'Pilih kondisi trotoar', body: 'Tidak ada ramp, keparahan 4, dan ditandai sebagai hambatan disabilitas.', tags: ['×1,5 penalti'] },
-        { at: 12.9, title: 'Validasi di HP', body: 'Aturannya sama dengan skema Zod di backend. Deskripsi lebih dari 500 karakter langsung ditandai.', tags: ['Zod'] },
+        { at: 3.6, title: 'Titik dari GPS', body: 'Lintang dan bujur terisi sendiri. Bisa juga dicari lewat Cari Lokasi.' },
+        { at: 7.0, title: 'Pilih kondisi trotoar', body: 'Jalur terhalang, keparahan 4, dan ditandai sebagai hambatan disabilitas.', tags: ['×1,5 penalti'] },
+        { at: 12.9, title: 'Validasi di HP', body: 'Aturannya sama dengan skema Zod di backend. Deskripsi dibatasi 500 karakter.', tags: ['Zod', '50/500'] },
         { at: 16.4, title: 'Tinjau dan kirim', body: 'Ringkasan laporan muncul dulu sebelum dikirim.' },
       ]}
       cam={[
         { t: 0, ...R },
         { t: 0.5 },
-        { t: 1.2, ...focus(195, 145, 1.45, R.x, 470), ry: -9 },
+        { t: 1.2, ...focus(195, 140, 1.45, R.x, 470), ry: -9 },
         { t: 3.2 },
-        { t: 4.3, ...focus(195, 576, 1.45, R.x, 600), ry: -14, rx: 6 },
+        { t: 4.3, ...focus(195, 490, 1.45, R.x, 560), ry: -14, rx: 6 },
         { t: 6.6 },
-        { t: 7.4, ...R, ry: -16 },
-        { t: 8.3, ...focus(195, 330, 1.3, R.x), ry: -10 },
+        { t: 7.4, ...R, ry: -16, rx: 3 },
+        { t: 8.3, ...focus(195, 430, 1.25, R.x), ry: -10 },
         { t: 10.5 },
         { t: 11.2, ...R, ry: -20 },
         { t: 12.8 },
-        { t: 13.6, ...focus(195, 556, 1.4, R.x), ry: -10, rz: 1.5 },
+        { t: 13.6, ...focus(195, 520, 1.4, R.x), ry: -10, rz: 1.5 },
         { t: 16.0 },
-        { t: 16.8, ...focus(195, 716, 1.35, R.x, 640), ry: -13, rx: 9, rz: 0 },
+        { t: 16.8, ...focus(195, 660, 1.35, R.x, 640), ry: -13, rx: 9, rz: 0 },
         { t: 18.6 },
         { t: 19.5, ...R },
       ]}
@@ -210,8 +234,9 @@ export const S3_4: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const dialog = prog(frame, 0.3 * fps, 0.8 * fps) * (1 - prog(frame, 2.6 * fps, 3.0 * fps));
-  const detail = prog(frame, 2.9 * fps, 3.5 * fps);
+  const dialog = tr(frame, fps, 0.3, 0.3) * (1 - tr(frame, fps, 2.6, 0.25));
+  const push = tr(frame, fps, 2.85, 0.5);
+  const detailScroll = interpolate(t, [5.6, 6.4], [0, maxScroll('F04')], { ...CLAMP, easing: EASE });
   const hlLines: [number, number] = t < 10.6 ? [1, 2] : t < 13 ? [15, 15] : [14, 14];
   const code = pop(frame, fps, 7.4 * fps);
   const chips = [
@@ -222,37 +247,36 @@ export const S3_4: React.FC = () => {
   return (
     <FlowStage
       role="Pelapor" who="Satria" faceId="fc-3-4-satria" faceTitle="Satria: terkirim dan ApiService" tint={TINT.pelapor}
-      recId="rec-3-4-kirim"
       screen={
-        <>
-          <LaporForm scroll={600} category={2} severity={4} barrier />
-          <div style={{ ...FULL, translate: `${(1 - detail) * 390}px 0px` }}>
-            {detail > 0 ? <DetailLaporan confirms={0} verified={false} mode="owner" banner="Laporan tersimpan di server. Statusnya Menunggu verifikasi dari 2 pengguna lain." /> : null}
-          </div>
-        </>
+        <Push p={push}
+          from={
+            <>
+              <LaporForm scroll={LAPOR_END} jalur={1} berat={1} sw={1} />
+              <Dialog id="D02" p={dialog} />
+            </>
+          }
+          to={<Scroll id="F04" scroll={detailScroll} />}
+        />
       }
-      mock={
-        <>
-          <KirimDialog p={dialog} />
-          <Tap x={328} y={436} progress={prog(frame, 1.9 * fps, 2.7 * fps)} />
-        </>
-      }
-      overlay={<Highlight x={16} y={378} w={358} h={156} progress={hl(frame, fps, 6.6, 7.2)} />}
-      breakouts={[{ from: 4.0, to: 6.6, rect: [16, 112, 358, 70], dx: 330, dy: 40, z: 220, k: 1.4, label: 'Respons 201' }]}
+      mock={<Tap x={296} y={532} progress={prog(frame, 1.9 * fps, 2.7 * fps)} />}
+      overlay={<Highlight x={16} y={onScreen(746, maxScroll('F04'))} w={358} h={228} progress={hl(frame, fps, 6.3, 7.3)} />}
+      breakouts={[{ from: 3.6, to: 5.6, rect: [16, 96, 358, 68], dx: 330, dy: 40, z: 220, k: 1.4, label: 'Respons 201' }]}
       steps={[
         { at: 0, title: 'Tinjau, lalu kirim', body: 'Ringkasan muncul dulu: kategori, keparahan, titik, dan status awal.' },
-        { at: 3.0, title: 'Laporan tersimpan', body: 'Status Menunggu verifikasi 0/2, berlaku 7 hari. Belum dihitung dalam skor.' },
+        { at: 3.0, title: 'Laporan tersimpan', body: 'Status Menunggu verifikasi 0/2, berlaku 7 hari. Pelapor tidak bisa memvalidasi laporannya sendiri.' },
       ]}
       hideText={[7.0, 99]}
       face={[{ t: 6.8 }, { t: 7.8, x: 100, y: 736, w: 480 }]}
       cam={[
         { t: 0, ...R },
         { t: 0.5 },
-        { t: 1.0, ...focus(195, 400, 1.3, R.x), ry: -9 },
+        { t: 1.0, ...focus(195, 430, 1.3, R.x), ry: -9 },
         { t: 2.7 },
         { t: 3.4, ...R, ry: -20 },
-        { t: 6.5 },
-        { t: 7.6, x: 1610, y: 548, s: 0.78, ry: -18, rx: 3, rz: 0 },
+        { t: 5.5 },
+        { t: 6.2, ...focus(195, 650, 1.2, R.x, 600), ry: -12, rx: 5 },
+        { t: 6.9 },
+        { t: 7.8, x: 1610, y: 548, s: 0.78, ry: -18, rx: 3, rz: 0 },
       ]}
     >
       <CodePanel file="frontend/src/services/ApiService.ts (dipersingkat)" code={API_CODE} width={1240} height={548} fontSize={18}

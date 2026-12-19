@@ -4,76 +4,98 @@ import { pop, prog } from '../anim';
 import { Backdrop } from '../components/Backdrop';
 import { Card, Chip } from '../components/Brutal';
 import { Node, Wire } from '../components/Flow';
-import { DetailLaporan } from '../components/MockScreens';
-import { Tap } from '../components/Phone';
+import { Dialog, Fade, Frame, maxScroll, onScreen, Push, Scroll } from '../components/Figma';
+import { Highlight, Tap } from '../components/Phone';
 import { FlowStage, focus, REST } from '../components/FlowStage';
 import { Pip } from '../components/Pip';
-import { GuideTag, VoNote } from '../components/VoNote';
+import { VoNote } from '../components/VoNote';
 import { C, FONT, TINT } from '../theme';
+
+const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const EASE = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const hl = (frame: number, fps: number, a: number, b: number) => prog(frame, a * fps, a * fps + 14) * (1 - prog(frame, b * fps - 10, b * fps));
+const tr = (frame: number, fps: number, a: number, d = 0.35) => prog(frame, a * fps, (a + d) * fps, EASE);
 
 /** 5.1 Evan memvalidasi */
 export const S5_1: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const confirms = t < 4.4 ? 0 : t < 8.6 ? 1 : 2;
-  const verified = confirms === 2;
-  const mode = (t >= 4.4 && t < 6.8) || t >= 8.6 ? 'done' : 'validator';
-  const pressed = (t > 3.8 && t < 4.3) || (t > 8.0 && t < 8.5);
-  const swap = prog(frame, 6.6 * fps, 7.1 * fps);
-  const toast = prog(frame, 7.0 * fps, 7.4 * fps) * (1 - prog(frame, 9.0 * fps, 9.4 * fps));
   const rep = (d: number) => pop(frame, fps, d * fps);
   const RR = REST.right;
+  const F01_END = maxScroll('F01');
+  const F03_END = maxScroll('F03');
+  // F01: turun ke kartu validasi, lalu kembali ke atas setelah dikirim
+  const s1 = interpolate(t, [4.2, 5.2, 9.2, 9.8], [0, F01_END, F01_END, 0], { ...CLAMP, easing: EASE });
+  // F03 mulai di posisi yang sama dengan F01 di atas (banner tersembunyi 80 px), lalu banner turun
+  const s3 = interpolate(t, [10.0, 10.6, 15.4, 16.2], [80, 0, 0, F03_END], { ...CLAMP, easing: EASE });
+  const dialog = tr(frame, fps, 7.0, 0.3) * (1 - tr(frame, fps, 8.9, 0.25));
   const RULES = [
-    { k: '400', v: 'Validasi laporan sendiri', d: 14.9 },
-    { k: '409', v: 'Validasi dua kali dari akun yang sama', d: 15.5 },
-    { k: '2/2', v: 'Dua konfirmasi dari akun berbeda → terverifikasi', d: 16.1 },
+    { k: '400', v: 'Validasi laporan sendiri', d: 15.8 },
+    { k: '409', v: 'Validasi dua kali dari akun yang sama', d: 16.4 },
+    { k: '2/2', v: 'Dua konfirmasi dari akun berbeda → terverifikasi', d: 17.0 },
   ];
   return (
     <FlowStage
-      role="Validator" who="Evan" faceId="fc-5-1-evan" faceTitle="Evan: memvalidasi laporan Satria" tint={TINT.validator} side="right"
-      recId="rec-5-1-validasi"
+      role="Validator" who="Evan" faceId="fc-5-1-evan" faceTitle="Evan: memvalidasi laporan" tint={TINT.validator} side="right"
       screen={
-        <div style={{ position: 'absolute', inset: 0, translate: `${-swap * 0}px 0px` }}>
-          <DetailLaporan confirms={confirms} verified={verified} mode={mode} pressed={pressed} />
-        </div>
+        <Push p={tr(frame, fps, 2.4, 0.5)}
+          from={<Frame id="B01" />}
+          to={
+            <Fade p={tr(frame, fps, 9.8, 0.2)}
+              from={
+                <>
+                  <Scroll id="F01" scroll={s1} />
+                  <Dialog id="F02" p={dialog} />
+                </>
+              }
+              to={<Scroll id="F03" scroll={s3} />}
+            />
+          }
+        />
       }
       mock={
         <>
-          <div style={{ position: 'absolute', inset: 0, backgroundColor: C.cream, opacity: swap * (1 - prog(frame, 7.1 * fps, 7.5 * fps)) }} />
-          <div style={{ position: 'absolute', left: 16, right: 16, top: 112, opacity: toast, translate: `0px ${(1 - toast) * -16}px`, backgroundColor: C.infoSoft, border: `2px solid ${C.ink}`, borderRadius: 12, boxShadow: `3px 3px 0 ${C.ink}`, padding: '9px 12px', fontFamily: FONT, fontSize: 13, color: C.ink }}>
-            Masuk sebagai <b>demo@stepsafe.test</b>
-          </div>
-          <Tap x={195} y={512} progress={prog(frame, 3.6 * fps, 4.5 * fps)} />
-          <Tap x={195} y={512} progress={prog(frame, 7.9 * fps, 8.8 * fps)} />
+          <Tap x={155} y={366} progress={prog(frame, 2.0 * fps, 2.8 * fps)} />
+          <Tap x={195} y={onScreen(892, F01_END)} progress={prog(frame, 6.6 * fps, 7.4 * fps)} />
+          <Tap x={296} y={546} progress={prog(frame, 8.4 * fps, 9.2 * fps)} />
         </>
       }
-      breakouts={[{ from: 9.0, to: 11.6, rect: [16, 300, 358, 156], dx: -320, dy: -60, z: 210, k: 1.3, label: 'Terverifikasi' }]}
+      overlay={
+        <>
+          <Highlight x={141} y={346} w={28} h={40} radius={20} progress={hl(frame, fps, 0.9, 2.4)} />
+          <Highlight x={94} y={144} w={150} h={24} radius={12} progress={hl(frame, fps, 3.0, 4.2)} />
+          <Highlight x={34} y={onScreen(708, F01_END)} w={322} h={110} progress={hl(frame, fps, 5.2, 6.6)} />
+          <Highlight x={34} y={onScreen(920, F03_END)} w={322} h={36} progress={hl(frame, fps, 16.3, 18.6)} />
+        </>
+      }
+      breakouts={[{ from: 10.8, to: 13.0, rect: [16, 176, 358, 112], dx: -330, dy: -40, z: 210, k: 1.35, label: 'Terverifikasi' }]}
       steps={[
-        { at: 0, title: 'Buka laporan Satria', body: 'Laporan baru masih Menunggu verifikasi dan belum dihitung dalam skor.' },
-        { at: 3.2, title: 'Masih terjadi?', body: 'Evan mengonfirmasi dari akunnya sendiri. Satu akun hanya bisa memvalidasi sekali.', tags: ['1/2'] },
-        { at: 6.8, title: 'Akun kedua ikut mengonfirmasi', body: 'Akun demo@stepsafe.test menekan Masih terjadi. Dua dari dua: Terverifikasi.', tags: ['2/2'] },
-        { at: 11.6, title: 'Reputasi bertambah', body: 'Pelapor mendapat +10, setiap validator mendapat +2.' },
-        { at: 14.6, title: 'Aturan di server', body: 'Validasi laporan sendiri ditolak 400. Validasi dua kali ditolak 409.' },
+        { at: 0, title: 'Buka laporan yang menunggu', body: 'Pin oranye di peta berarti Menunggu verifikasi. Laporan ini belum dihitung dalam skor.' },
+        { at: 4.2, title: 'Sudah 1 dari 2', body: 'Satu akun lain sudah mengonfirmasi. Evan menambah konfirmasi dari akunnya sendiri.', tags: ['1/2'] },
+        { at: 7.0, title: 'Masih terjadi?', body: 'Dua konfirmasi dari akun berbeda membuat laporan terverifikasi dan dihitung dalam skor.' },
+        { at: 9.6, title: 'Dua dari dua', body: 'Status berubah jadi Terverifikasi. Laporan ini sekarang ikut dihitung dalam skor area.', tags: ['2/2'] },
+        { at: 13.0, title: 'Reputasi bertambah', body: 'Pelapor mendapat +10, setiap validator mendapat +2.' },
+        { at: 15.4, title: 'Aturan di server', body: 'Validasi laporan sendiri ditolak 400. Validasi dua kali ditolak 409.' },
       ]}
       cam={[
         { t: 0, x: -450, y: 600, s: 0.9, ry: 48, rx: 10, rz: -4 },
         { t: 1.3, ...RR },
-        { t: 2.6 },
-        { t: 3.4, ...focus(195, 512, 1.45, RR.x, 600), ry: 8 },
-        { t: 5.6 },
-        { t: 6.4, ...RR, ry: 18 },
-        { t: 7.0 },
-        { t: 7.7, ...focus(195, 512, 1.35, RR.x, 600), ry: 9 },
-        { t: 8.6 },
-        { t: 9.0, ...RR, ry: 20 },
-        { t: 11.4 },
-        { t: 12.2, x: 880, y: 545, s: 0.95, ry: 10, rx: 3, rz: 0 },
+        { t: 1.6 },
+        { t: 2.3, ...focus(155, 366, 1.4, RR.x), ry: 8 },
+        { t: 2.9 },
+        { t: 3.6, ...focus(195, 300, 1.3, RR.x), ry: 10 },
+        { t: 4.6 },
+        { t: 5.4, ...focus(195, 560, 1.35, RR.x, 560), ry: 8 },
+        { t: 9.2 },
+        { t: 10.0, ...RR, ry: 18 },
+        { t: 12.8 },
+        { t: 13.6, x: 880, y: 545, s: 0.95, ry: 10, rx: 3, rz: 0 },
       ]}
     >
       <div style={{ position: 'absolute', left: 100, top: 210, display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'flex-start' }}>
-        <div style={{ opacity: rep(12.2), translate: `${(1 - rep(12.2)) * -30}px 0px` }}><Chip size={34} bg={C.successSoft}>+10 reputasi pelapor</Chip></div>
-        <div style={{ opacity: rep(12.8), translate: `${(1 - rep(12.8)) * -30}px 0px` }}><Chip size={34} bg={C.successSoft}>+2 validator</Chip></div>
+        <div style={{ opacity: rep(13.4), translate: `${(1 - rep(13.4)) * -30}px 0px` }}><Chip size={34} bg={C.successSoft}>+10 reputasi pelapor</Chip></div>
+        <div style={{ opacity: rep(14.0), translate: `${(1 - rep(14.0)) * -30}px 0px` }}><Chip size={34} bg={C.successSoft}>+2 validator</Chip></div>
       </div>
       <div style={{ position: 'absolute', left: 100, top: 430, width: 520, display: 'flex', flexDirection: 'column', gap: 16, fontFamily: FONT }}>
         {RULES.map((r) => {
@@ -88,8 +110,7 @@ export const S5_1: React.FC = () => {
           );
         })}
       </div>
-      <GuideTag text="layar Detail Laporan digambar ulang (belum ada di Figma)" style={{ left: 560, top: 70 }} />
-      <VoNote who="Evan" text="memvalidasi laporan Satria, kenapa butuh 2 akun" />
+      <VoNote who="Evan" text="memvalidasi laporan, kenapa butuh 2 akun" />
     </FlowStage>
   );
 };

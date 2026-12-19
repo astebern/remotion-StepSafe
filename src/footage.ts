@@ -33,11 +33,7 @@ export const FOOTAGE: Record<string, FootageEntry> = {
   'th-2-1-evan': { file: null },
   'th-2-2-satria': { file: null },
   'th-2-2-evan': { file: null },
-  // 3. Lapor di lokasi: rekaman layar APK + kotak wajah Satria
-  'rec-3-1-login': { file: null },
-  'rec-3-2-peta': { file: null },
-  'rec-3-3-lapor': { file: null },
-  'rec-3-4-kirim': { file: null },
+  // 3. Lapor di lokasi: kotak wajah Satria (layar aplikasi dari Figma)
   'fc-3-1-satria': { file: null },
   'fc-3-2-satria': { file: null },
   'fc-3-3-satria': { file: null },
@@ -47,16 +43,11 @@ export const FOOTAGE: Record<string, FootageEntry> = {
   'rec-4-2-terminal': { file: null },
   'rec-4-3-swagger': { file: null },
   // 5. Kenapa 2 akun
-  'rec-5-1-validasi': { file: null },
   'fc-5-1-evan': { file: null },
   'th-5-evan': { file: null },
   'th-5-3-satria': { file: null },
   // 6. Rencana makan
-  'rec-6-1-ringkasan': { file: null },
-  'rec-6-2-tujuan': { file: null },
-  'rec-6-3-detail': { file: null },
   'rec-6-4-log': { file: null },
-  'rec-6-5-mitra-mati': { file: null },
   'fc-6-1-satria': { file: null },
   'fc-6-2-satria': { file: null },
   'fc-6-3-satria': { file: null },

@@ -41,7 +41,7 @@ export const PARTS: PartDef[] = [
     { id: 'S5_4', title: '5.4 Arsitektur utuh', frames: 600 },
   ] },
   { id: 'P6', number: '06', title: 'Rencana makan', tag: 'Demonstrasi integrasi', scenes: [
-    { id: 'S6_1', title: '6.1 Skor turun', frames: 540 },
+    { id: 'S6_1', title: '6.1 Membaca skor area', frames: 540 },
     { id: 'S6_2', title: '6.2 Mencari tempat makan', frames: 450 },
     { id: 'S6_3', title: '6.3 Kapan berangkat', frames: 600 },
     { id: 'S6_4', title: '6.4 Satu request, lima panggilan', frames: 720 },

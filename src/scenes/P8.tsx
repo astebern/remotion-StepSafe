@@ -3,7 +3,6 @@ import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { pop } from '../anim';
 import { Backdrop } from '../components/Backdrop';
 import { Card, Chip } from '../components/Brutal';
-import { Empty, Loading } from '../components/MockScreens';
 import { Phone } from '../components/Phone';
 import { Pip } from '../components/Pip';
 import { Terminal, TermLine } from '../components/Terminal';
@@ -109,10 +108,10 @@ export const S8_2: React.FC = () => {
 };
 
 const STATES = [
-  { label: 'Memuat', screen: '', node: <Loading /> },
-  { label: 'Berhasil', screen: 'detail-tujuan.png', node: null },
-  { label: 'Kosong', screen: '', node: <Empty /> },
-  { label: 'Galat', screen: 'mitra-mati.png', node: null },
+  { label: 'Memuat', screen: 'A01' },
+  { label: 'Berhasil', screen: 'H01' },
+  { label: 'Kosong', screen: 'B04' },
+  { label: 'Galat', screen: 'G05' },
 ];
 
 /** 8.3 Semua kondisi layar */
@@ -125,12 +124,11 @@ export const S8_3: React.FC = () => {
         const p = pop(frame, fps, (0.3 + i * 0.4) * fps);
         return (
           <div key={s.label} style={{ position: 'absolute', left: 150 + i * 430, top: 170, opacity: p, translate: `0px ${(1 - p) * 60}px` }}>
-            <Phone screen={s.screen} height={620} showTag={false}>{s.node}</Phone>
+            <Phone screen={s.screen} height={620} />
             <div style={{ marginTop: 34, textAlign: 'center' }}><Chip size={34} bg={i === 3 ? C.dangerSoft : i === 1 ? C.successSoft : C.card}>{s.label}</Chip></div>
           </div>
         );
       })}
-      <GuideTag text="memuat dan kosong digambar ulang · ganti rekaman APK" style={{ left: 150, top: 120 }} />
       <VoNote who="Satria" text="setiap layar punya kondisi memuat, berhasil, kosong, dan galat" bottom={24} />
     </Backdrop>
   );

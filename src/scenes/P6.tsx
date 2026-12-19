@@ -1,12 +1,12 @@
 import React from 'react';
-import { Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Easing, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
 import { pop, prog } from '../anim';
 import { Backdrop } from '../components/Backdrop';
 import { Card, Chip } from '../components/Brutal';
 import { Node, Packet, Wire } from '../components/Flow';
 import { Highlight, Tap } from '../components/Phone';
-import { FlowStage, focus, REST, ScrollScreen } from '../components/FlowStage';
-import { SkorRingkasan } from '../components/MockScreens';
+import { Fade, Frame, FULL, maxScroll, onScreen, Push, Scroll } from '../components/Figma';
+import { FlowStage, focus, REST } from '../components/FlowStage';
 import { Pip } from '../components/Pip';
 import { ShootPlaceholder } from '../components/Placeholder';
 import { GuideTag, VoNote } from '../components/VoNote';
@@ -15,48 +15,55 @@ import { C, FONT, MONO, TINT } from '../theme';
 const ROWS = [
   { label: 'Skor awal', val: '100', d: 5.2 },
   { label: 'Tidak ada ramp · 4 × 4 × 1,5', val: '−24', d: 6.0 },
-  { label: 'Paving rusak · 3 × 4', val: '−12', d: 6.8 },
+  { label: 'Permukaan rusak · 3 × 4', val: '−12', d: 6.8 },
   { label: 'AQI 74 (≥ 50)', val: '−8', d: 7.6 },
 ];
 const LABELS = [
   { t: 'Sangat Layak', r: '≥ 80' }, { t: 'Layak', r: '≥ 60' }, { t: 'Cukup', r: '≥ 40' }, { t: 'Kurang Layak', r: '≥ 20' }, { t: 'Tidak Layak', r: '< 20' },
 ];
 const R = REST.left;
-const FULL: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 390, height: 844 };
+const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const EASE = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const hl = (frame: number, fps: number, a: number, b: number) => prog(frame, a * fps, a * fps + 14) * (1 - prog(frame, b * fps - 10, b * fps));
+const tr = (frame: number, fps: number, a: number, d = 0.35) => prog(frame, a * fps, (a + d) * fps, EASE);
 
-/** 6.1 Skor turun */
+/** 6.1 Membaca skor area */
 export const S6_1: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const t = frame / fps;
   const at = (s: number) => pop(frame, fps, s * fps);
-  const score = Math.round(interpolate(frame, [10 * fps, 12 * fps], [56, 32], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) }));
-  const label = score >= 40 ? 'Cukup' : 'Kurang Layak';
-  const newRow = at(9.0);
+  const END = maxScroll('C01');
+  const scroll = interpolate(t, [8.8, 9.8], [0, END], { ...CLAMP, easing: EASE });
+  const pending = at(10.0);
+  const after = at(11.4);
   const panel = at(4.8) * (1 - prog(frame, 16.8 * fps, 17.4 * fps));
   return (
     <FlowStage
-      role="Pengguna" who="Satria" faceId="fc-6-1-satria" faceTitle="Satria: skor area turun" tint={TINT.pengguna}
-      recId="rec-6-1-ringkasan"
-      screen={<Img src={staticFile('screens/ringkasan.png')} style={FULL} />}
-      mock={<SkorRingkasan score={score} label={label} p={prog(frame, 10 * fps, 10.3 * fps)} />}
-      overlay={<Highlight x={16} y={147} w={358} h={148} progress={hl(frame, fps, 1.4, 4.4)} />}
-      breakouts={[{ from: 12.2, to: 14.6, rect: [16, 147, 358, 148], dx: 0, dy: -60, z: 260, k: 1.2, label: 'Skor area baru' }]}
+      role="Pengguna" who="Satria" faceId="fc-6-1-satria" faceTitle="Satria: membaca skor area" tint={TINT.pengguna}
+      screen={<Scroll id="C01" scroll={scroll} />}
+      overlay={
+        <>
+          <Highlight x={16} y={126} w={358} h={130} progress={hl(frame, fps, 1.4, 4.4)} />
+          <Highlight x={34} y={onScreen(366, 0)} w={322} h={30} progress={hl(frame, fps, 7.6, 8.8)} />
+          <Highlight x={16} y={onScreen(946, END)} w={358} h={117} progress={hl(frame, fps, 10.0, 13.4)} />
+        </>
+      }
       steps={[
         { at: 0, title: 'Ringkasan area', body: 'Skor dihitung dari laporan terverifikasi, cuaca, dan kualitas udara di radius 500 m.' },
         { at: 4.6, title: 'Cara skor dihitung', body: 'Mulai dari 100, dikurangi penalti tiap hambatan. Hambatan disabilitas dikali 1,5.' },
-        { at: 8.6, title: 'Laporan Satria ikut dihitung', body: 'Begitu terverifikasi, laporan tadi ikut mengurangi skor area.' },
+        { at: 8.8, title: 'Yang menunggu belum dihitung', body: 'Laporan berstatus Menunggu verifikasi baru masuk skor setelah dua konfirmasi.' },
         { at: 13.6, title: 'Lima label skor', body: 'Dari Sangat Layak sampai Tidak Layak, supaya angka mudah dibaca.' },
       ]}
       cam={[
         { t: 0, x: 2350, y: 600, s: 0.9, ry: -48, rx: 10, rz: 4 },
         { t: 1.2, ...R },
         { t: 1.5 },
-        { t: 2.4, ...focus(195, 221, 1.5, R.x, 470), ry: -10 },
+        { t: 2.4, ...focus(195, 200, 1.5, R.x, 470), ry: -10 },
         { t: 4.0 },
         { t: 5.0, x: 990, y: 545, s: 0.9, ry: -8, rx: 3, rz: 0 },
-        { t: 11.8 },
-        { t: 12.2, ry: -4 },
+        { t: 12.0 },
+        { t: 12.4, ry: -4 },
         { t: 16.6 },
         { t: 17.5, ...R },
       ]}
@@ -72,20 +79,24 @@ export const S6_1: React.FC = () => {
               </div>
             );
           })}
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 25, padding: '9px 12px', margin: '0 -12px', borderRadius: 12, backgroundColor: C.amber, border: `4px solid ${C.ink}`, opacity: newRow, translate: `${(1 - newRow) * 40}px 0px`, height: newRow * 58, overflow: 'hidden' }}>
-            <span style={{ fontWeight: 700 }}>Laporan Satria · 4 × 4 × 1,5</span><span style={{ fontFamily: MONO, fontWeight: 700 }}>−24</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 25, padding: '0 12px', margin: '0 -12px', borderRadius: 12, border: `${4 * Math.min(1, pending * 3)}px dashed ${C.ink}`, opacity: pending, translate: `${(1 - pending) * 40}px 0px`, height: pending * 58, overflow: 'hidden', color: C.muted }}>
+            <span style={{ fontWeight: 700 }}>Jalur terhalang · menunggu 1/2</span><span style={{ fontFamily: MONO, fontWeight: 700 }}>belum</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 12 * at(8.0), borderTop: `5px solid ${C.ink}`, paddingTop: 10 * at(8.0), height: at(8.0) * 112, overflow: 'hidden', opacity: at(8.0) }}>
             <span style={{ fontSize: 30, fontWeight: 700 }}>Hasil</span>
-            <span><span style={{ fontSize: 86, fontWeight: 800, color: C.amberDeep }}>{score}</span><span style={{ fontSize: 34, fontWeight: 800, marginLeft: 14 }}>{label}</span></span>
+            <span><span style={{ fontSize: 86, fontWeight: 800, color: C.amberDeep }}>56</span><span style={{ fontSize: 34, fontWeight: 800, marginLeft: 14 }}>Cukup</span></span>
+          </div>
+          <div style={{ fontSize: 23, lineHeight: 1.3, padding: '10px 14px', marginTop: 10 * after, borderRadius: 14, backgroundColor: C.amberSoft, border: `3px solid ${C.ink}`, height: after * 92, overflow: 'hidden', opacity: after }}>
+            Setelah 2/2: <b>4 × 4 × 1,5 = −24</b>
+            <div>skor area menjadi <b>32 · Kurang Layak</b></div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 * at(13.8), height: at(13.8) * 84, overflow: 'hidden', opacity: at(13.8) }}>
-            {LABELS.map((l) => <Chip key={l.t} size={19} bg={l.t === label ? C.amber : C.card}>{l.t} {l.r}</Chip>)}
+            {LABELS.map((l) => <Chip key={l.t} size={19} bg={l.t === 'Cukup' ? C.amber : C.card}>{l.t} {l.r}</Chip>)}
           </div>
         </Card>
       </div>
       <GuideTag text="angka contoh dari data seed ITB" style={{ left: 1225, top: 96 }} />
-      <VoNote who="Satria" text="laporan terverifikasi ikut dihitung, skor area turun" bottom={16} />
+      <VoNote who="Satria" text="cara skor area dihitung, laporan menunggu belum dihitung" bottom={16} />
     </FlowStage>
   );
 };
@@ -94,34 +105,33 @@ export const S6_1: React.FC = () => {
 export const S6_2: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const sheet = prog(frame, 5.4 * fps, 6.0 * fps) * (1 - prog(frame, 13.3 * fps, 13.8 * fps));
+  const sheet = prog(frame, 5.4 * fps, 6.0 * fps, EASE) * (1 - prog(frame, 13.3 * fps, 13.8 * fps, EASE));
   const src = pop(frame, fps, 1.5 * fps);
   return (
     <FlowStage
       role="Pengguna" who="Satria" faceId="fc-6-2-satria" faceTitle="Satria: mencari tempat makan" tint={TINT.pengguna}
-      recId="rec-6-2-tujuan"
       screen={
         <>
-          <Img src={staticFile('screens/tujuan.png')} style={FULL} />
+          <Fade p={tr(frame, fps, 13.4, 0.3)} from={<Frame id="G02" />} to={<Frame id="G04" />} />
           <div style={{ ...FULL, opacity: Math.min(1, sheet * 1.6) }}>
-            <Img src={staticFile('screens/tujuan-filter.png')} style={{ ...FULL, clipPath: 'inset(0 0 414px 0)' }} />
+            <Frame id="G03" style={{ clipPath: 'inset(0 0 385px 0)' }} />
           </div>
-          <div style={{ ...FULL, translate: `0px ${(1 - sheet) * 430}px` }}>
-            <Img src={staticFile('screens/tujuan-filter.png')} style={{ ...FULL, clipPath: 'inset(428px 0 0 0)' }} />
+          <div style={{ ...FULL, translate: `0px ${(1 - sheet) * 400}px` }}>
+            <Frame id="G03" style={{ clipPath: 'inset(459px 0 0 0)' }} />
           </div>
         </>
       }
       mock={
         <>
-          <Tap x={346} y={136} progress={prog(frame, 4.6 * fps, 5.4 * fps)} />
-          <Tap x={285} y={780} progress={prog(frame, 12.6 * fps, 13.4 * fps)} />
+          <Tap x={350} y={120} progress={prog(frame, 4.6 * fps, 5.4 * fps)} />
+          <Tap x={284} y={796} progress={prog(frame, 12.6 * fps, 13.4 * fps)} />
         </>
       }
       overlay={
         <>
-          <Highlight x={20} y={205} w={352} h={375} progress={hl(frame, fps, 0.9, 4.2)} />
-          <Highlight x={18} y={525} w={354} h={96} progress={hl(frame, fps, 6.4, 8.6)} />
-          <Highlight x={18} y={655} w={240} h={50} progress={hl(frame, fps, 8.9, 11.0)} />
+          <Highlight x={16} y={184} w={358} h={426} progress={hl(frame, fps, 0.9, 4.2)} />
+          <Highlight x={22} y={536} w={346} h={134} progress={hl(frame, fps, 6.4, 8.6)} />
+          <Highlight x={22} y={686} w={198} h={62} progress={hl(frame, fps, 8.9, 11.0)} />
         </>
       }
       steps={[
@@ -133,21 +143,21 @@ export const S6_2: React.FC = () => {
       cam={[
         { t: 0, ...R },
         { t: 0.5 },
-        { t: 1.2, ...focus(195, 390, 1.3, R.x), ry: -9 },
+        { t: 1.2, ...focus(195, 400, 1.3, R.x), ry: -9 },
         { t: 3.8 },
         { t: 4.5, ...focus(300, 200, 1.3, R.x, 430), ry: -16, rz: -1.5 },
         { t: 5.6, ...R, ry: -12, rz: 0 },
-        { t: 6.3, ...focus(195, 570, 1.42, R.x), ry: -9 },
+        { t: 6.3, ...focus(195, 600, 1.42, R.x), ry: -9 },
         { t: 8.5 },
-        { t: 9.1, ...focus(150, 680, 1.5, R.x, 600), ry: -12, rx: 6 },
+        { t: 9.1, ...focus(150, 717, 1.5, R.x, 600), ry: -12, rx: 6 },
         { t: 10.8 },
         { t: 11.6, ...R, ry: -18, rx: 3 },
-        { t: 12.3, ...focus(285, 760, 1.3, R.x, 640), ry: -12, rx: 8 },
+        { t: 12.3, ...focus(284, 780, 1.3, R.x, 640), ry: -12, rx: 8 },
         { t: 13.6 },
         { t: 14.5, ...R },
       ]}
     >
-      <div style={{ position: 'absolute', left: 1420, top: 930, opacity: src }}><Chip size={22} bg={C.card}>Data kuliner: CuliNear (K02 The Deadliners)</Chip></div>
+      <div style={{ position: 'absolute', left: 1330, top: 930, opacity: src }}><Chip size={22} bg={C.card}>Data kuliner: CuliNear (K02 The Deadliners)</Chip></div>
       <VoNote who="Satria" text="mencari tempat makan ramah akses dari data CuliNear" />
     </FlowStage>
   );
@@ -157,41 +167,49 @@ export const S6_2: React.FC = () => {
 export const S6_3: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const scroll = interpolate(frame, [4.4 * fps, 5.8 * fps, 9.0 * fps, 10.4 * fps], [0, 560, 560, 870], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
+  const t = frame / fps;
+  const END = maxScroll('H01');
+  const scroll = interpolate(t, [4.0, 4.8, 9.0, 10.0], [0, 500, 500, END], { ...CLAMP, easing: EASE });
   const sum = pop(frame, fps, 15.0 * fps);
+  const y = (contentY: number) => onScreen(contentY, scroll);
   return (
     <FlowStage
       role="Pengguna" who="Satria" faceId="fc-6-3-satria" faceTitle="Satria: rencana keberangkatan" tint={TINT.pengguna}
-      recId="rec-6-3-detail"
-      screen={<ScrollScreen src="detail-tujuan.png" height={1714} scroll={scroll} />}
-      mock={<Tap x={195} y={651} progress={prog(frame, 3.2 * fps, 4.1 * fps)} />}
-      overlay={
+      screen={<Push p={tr(frame, fps, 0.5, 0.5)} from={<Frame id="G04" />} to={<Scroll id="H01" scroll={scroll} />} />}
+      mock={
         <>
-          <Highlight x={20} y={456} w={352} h={56} progress={hl(frame, fps, 0.9, 3.2)} />
-          <Highlight x={20} y={1075 - 870} w={352} h={118} progress={hl(frame, fps, 10.5, 12.2)} />
-          <Highlight x={20} y={1372 - 870} w={352} h={244} progress={hl(frame, fps, 12.3, 14.6)} />
+          <Tap x={195} y={290} progress={prog(frame, 0.1 * fps, 0.9 * fps)} />
+          <Tap x={195} y={y(510)} progress={prog(frame, 3.2 * fps, 4.0 * fps)} />
         </>
       }
-      breakouts={[{ from: 6.1, to: 8.8, rect: [20, 152, 352, 100], dx: 330, dy: -60, z: 220, k: 1.35, label: 'BerangkatPas' }]}
+      overlay={
+        <>
+          <Highlight x={34} y={y(303)} w={322} h={167} progress={hl(frame, fps, 1.2, 3.2)} />
+          <Highlight x={16} y={y(914)} w={358} h={252} progress={hl(frame, fps, 10.2, 12.0)} />
+          <Highlight x={16} y={y(1182)} w={358} h={216} progress={hl(frame, fps, 12.3, 14.6)} />
+          <Highlight x={16} y={y(1414)} w={358} h={32} progress={hl(frame, fps, 14.8, 17.0)} />
+        </>
+      }
+      breakouts={[{ from: 6.1, to: 8.8, rect: [16, onScreen(568, 500), 358, 294], dx: 330, dy: -30, z: 220, k: 1.2, label: 'BerangkatPas' }]}
       steps={[
-        { at: 0, title: 'Rencanakan keberangkatan', body: 'Isi jam tiba 12.00, pilih jalan kaki, lalu hitung.' },
-        { at: 4.4, title: 'Berangkat 11.32', body: 'Dari BerangkatPas: rute OSRM ditambah buffer cuaca.' },
+        { at: 0, title: 'Rencanakan keberangkatan', body: 'Isi jam tiba 15.30, pilih jalan kaki, lalu hitung.' },
+        { at: 4.4, title: 'Berangkat 15.02', body: 'Dari BerangkatPas: rute OSRM 15 menit, tambahan cuaca 3 menit, dan cadangan 10 menit.' },
         { at: 9.0, title: 'Skor trotoar sekitar tujuan', body: 'Dari StepSafe sendiri: /walkability dan /insights.' },
         { at: 12.2, title: 'Ulasan pengguna disabilitas', body: 'Dari CuliNear: /partner/ulasan.' },
         { at: 14.8, title: 'Satu layar, tiga kelompok', body: 'Satu permintaan ke layanan integrasi, tiga sumber data.' },
       ]}
       cam={[
         { t: 0, ...R },
-        { t: 0.5 },
-        { t: 1.1, ...focus(195, 520, 1.4, R.x), ry: -9 },
+        { t: 0.6 },
+        { t: 1.2, ...focus(195, 470, 1.4, R.x), ry: -9 },
         { t: 3.9 },
         { t: 4.6, ...R, ry: -16 },
         { t: 6.0, ry: -20 },
         { t: 8.6 },
         { t: 9.4, ...R },
-        { t: 10.4, ...focus(195, 262, 1.45, R.x, 470), ry: -9 },
+        { t: 10.4, ...focus(195, 340, 1.45, R.x, 500), ry: -9 },
         { t: 11.8 },
-        { t: 12.6, ...focus(195, 620, 1.35, R.x), ry: -12, rz: 1 },
+        { t: 12.6, ...focus(195, 640, 1.35, R.x), ry: -12, rz: 1 },
         { t: 14.4 },
         { t: 15.2, x: 1010, y: 545, s: 0.92, ry: -6, rx: 3, rz: 0 },
       ]}
@@ -275,54 +293,63 @@ export const S6_5: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const on = t > 3.3;
-  const swap = prog(frame, 5.4 * fps, 6.0 * fps);
   const card = pop(frame, fps, 15.0 * fps);
   const RR = REST.right;
+  const P_END = maxScroll('I01');
+  const H_END = maxScroll('H02');
+  const sp = interpolate(t, [1.4, 2.2], [0, P_END], { ...CLAMP, easing: EASE });
+  const sh = interpolate(t, [7.3, 7.8, 10.0, 10.8], [0, 400, 400, H_END], { ...CLAMP, easing: EASE });
+  const yh = (contentY: number) => onScreen(contentY, sh);
   return (
     <FlowStage
       role="Pengguna" who="Satria" faceId="fc-6-5-satria" faceTitle="Satria: simulasi mitra mati" tint={TINT.pengguna} side="right"
-      recId="rec-6-5-mitra-mati"
       screen={
+        <Push p={tr(frame, fps, 6.8, 0.5)}
+          from={
+            <Fade p={tr(frame, fps, 4.6, 0.3)}
+              from={<Fade p={tr(frame, fps, 3.0, 0.2)} from={<Scroll id="I01" scroll={sp} />} to={<Scroll id="I04" scroll={sp} />} />}
+              to={<Frame id="G05" />}
+            />
+          }
+          to={<Scroll id="H02" scroll={sh} />}
+        />
+      }
+      mock={
         <>
-          <Img src={staticFile('screens/profil.png')} style={FULL} />
-          {on ? (
-            <div style={{ position: 'absolute', left: 302, top: 685, width: 50, height: 30, borderRadius: 15, backgroundColor: C.amber, border: `2px solid ${C.ink}` }}>
-              <div style={{ position: 'absolute', right: 3, top: 3, width: 20, height: 20, borderRadius: 10, backgroundColor: C.ink }} />
-            </div>
-          ) : null}
-          <div style={{ ...FULL, translate: `${(1 - swap) * 390}px 0px` }}>
-            {swap > 0 ? <ScrollScreen src="mitra-mati.png" height={879} scroll={0} /> : null}
-          </div>
+          <Tap x={338} y={onScreen(690, P_END)} progress={prog(frame, 2.6 * fps, 3.4 * fps)} />
+          <Tap x={273} y={808} progress={prog(frame, 4.2 * fps, 5.0 * fps)} />
         </>
       }
-      mock={<Tap x={326} y={700} progress={prog(frame, 2.6 * fps, 3.5 * fps)} />}
       overlay={
         <>
-          <Highlight x={20} y={658} w={352} h={88} progress={hl(frame, fps, 1.0, 4.6)} />
-          <Highlight x={20} y={528} w={352} h={68} progress={hl(frame, fps, 10.2, 12.2)} />
-          <Highlight x={20} y={668} w={352} h={112} progress={hl(frame, fps, 12.6, 14.6)} />
+          <Highlight x={16} y={onScreen(594, P_END)} w={358} h={143} progress={hl(frame, fps, 2.2, 4.4)} />
+          <Highlight x={16} y={184} w={358} h={201} progress={hl(frame, fps, 5.1, 6.7)} />
+          <Highlight x={34} y={yh(1170)} w={322} h={88} progress={hl(frame, fps, 10.9, 12.4)} />
+          <Highlight x={16} y={yh(832)} w={358} h={142} progress={hl(frame, fps, 12.6, 14.6)} />
         </>
       }
-      breakouts={[{ from: 7.2, to: 9.8, rect: [20, 112, 352, 225], dx: -320, dy: -30, z: 220, k: 1.25, label: 'unavailable' }]}
+      breakouts={[{ from: 7.9, to: 10.0, rect: [16, onScreen(568, 400), 358, 212], dx: -330, dy: -30, z: 220, k: 1.25, label: 'unavailable' }]}
       steps={[
         { at: 0, title: 'Mode uji ketahanan', body: 'Saklar Simulasikan API mitra mati di Profil, khusus untuk demo.' },
-        { at: 5.0, title: 'Buka lagi Detail Tujuan', body: 'Layanan integrasi tetap menjawab 200. Sumber yang gagal diberi tanda.' },
-        { at: 7.0, title: 'BerangkatPas: Tidak tersedia', body: 'Pesan jelas dan tombol Coba lagi.' },
-        { at: 10.0, title: 'CuliNear: Tersimpan', body: 'Data cache tampil beserta waktu terakhir diperbarui.' },
+        { at: 4.6, title: 'Daftar tempat: Tidak tersedia', body: 'Pesan jelas dan tombol Coba lagi. Fitur lain tetap dapat dipakai.' },
+        { at: 7.2, title: 'BerangkatPas: Tidak tersedia', body: 'Layanan integrasi tetap menjawab 200. Sumber yang gagal diberi tanda.' },
+        { at: 10.0, title: 'CuliNear: Tersimpan', body: 'Ulasan dari cache tampil beserta waktu terakhir diperbarui.' },
         { at: 12.4, title: 'Skor StepSafe tetap tampil', body: 'Satu sumber gagal, aplikasi tidak ikut jatuh.' },
       ]}
       cam={[
         { t: 0, x: -450, y: 600, s: 0.9, ry: 48, rx: 10, rz: -4 },
         { t: 1.2, ...RR },
         { t: 1.6 },
-        { t: 2.4, ...focus(300, 700, 1.45, RR.x, 600), ry: 8, rx: 6 },
-        { t: 4.4 },
-        { t: 5.2, ...RR, ry: 20, rx: 3 },
-        { t: 9.8 },
-        { t: 10.6, ...focus(195, 560, 1.4, RR.x), ry: 9 },
-        { t: 12.0 },
-        { t: 12.8, ...focus(195, 724, 1.4, RR.x, 600), ry: 11, rx: 6 },
+        { t: 2.4, ...focus(300, 460, 1.45, RR.x, 560), ry: 8, rx: 4 },
+        { t: 3.8 },
+        { t: 4.5, ...focus(273, 790, 1.3, RR.x, 640), ry: 10, rx: 10 },
+        { t: 5.3, ...focus(195, 290, 1.35, RR.x), ry: 9, rx: 3 },
+        { t: 6.6 },
+        { t: 7.4, ...RR, ry: 20, rx: 3 },
+        { t: 9.9 },
+        { t: 10.7, ...focus(195, 610, 1.4, RR.x), ry: 9 },
+        { t: 12.2 },
+        { t: 12.9, ...focus(195, 300, 1.4, RR.x, 470), ry: 11 },
         { t: 14.4 },
         { t: 15.2, x: 880, y: 545, s: 0.95, ry: 10, rx: 3 },
       ]}
