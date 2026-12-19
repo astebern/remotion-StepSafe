@@ -130,4 +130,4 @@ public/
 
 Logo 9 balok di `components/Logo.tsx` diporting dari `frontend/src/components/brand` di repo StepSafe, jadi bentuk dan animasi lompatnya sama dengan splash aplikasi. Semua logo di video hanya memakai animasi lompat, paling banyak dua siklus lalu diam. Layar splash (A01) di 3.1 dan 8.3 ikut melompat lewat `components/SplashHop.tsx`.
 
-Pergantian bagian memakai transisi lajur ubin pemandu: lajur amber bergaris naik dari bawah satu per satu, menutup layar, lalu terus naik keluar (`components/PartWipe.tsx`).
+Pergantian bagian memakai sapuan diagonal panel amber lalu navy, tanpa logo (`components/PartWipe.tsx`).
